@@ -16,6 +16,8 @@ Building a comprehensive investment platform for McDermott International Limited
 - [x] Install additional dependencies (Supabase, authentication, etc.)
 - [x] Create base components and layout system
 - [x] Set up routing structure
+- [x] Convert landing page to splash screen with animated logo
+- [x] Create login page with role-based authentication tabs
 
 ### Step 2: Company Information Pages
 - [x] About the Company Page
