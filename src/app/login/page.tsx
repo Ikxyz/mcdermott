@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   // Check if we're in development mode
   const isDevelopment = process.env.NODE_ENV === "development";
@@ -27,6 +29,10 @@ export default function LoginPage() {
     
     // TODO: Implement actual authentication logic
     console.log("Login attempt:", { email, password, role: isDevelopment ? activeTab : "auto-detected" });
+    
+    // Redirect to appropriate dashboard
+    const role = isDevelopment ? activeTab : "investor"; // Default to investor for now
+    router.push(`/dashboard/${role}`);
     
     setIsLoading(false);
   };
