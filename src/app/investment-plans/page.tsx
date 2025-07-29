@@ -108,11 +108,10 @@ export default function InvestmentPlansPage() {
                          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                               {investmentPlans.map((plan) => (
                                    <Card key={plan.tier} className="relative overflow-hidden hover:shadow-lg transition-all duration-300">
-                                        <div className={`absolute top-0 left-0 right-0 h-2 ${
-                                              plan.tier <= 3 ? 'bg-green-500' : 
-                                              plan.tier <= 5 ? 'bg-blue-500' : 
-                                              plan.tier <= 7 ? 'bg-purple-500' : 'bg-orange-500'
-                                        }`} />
+                                        <div className={`absolute top-0 left-0 right-0 h-2 ${plan.tier <= 3 ? 'bg-green-500' :
+                                                  plan.tier <= 5 ? 'bg-blue-500' :
+                                                       plan.tier <= 7 ? 'bg-purple-500' : 'bg-orange-500'
+                                             }`} />
                                         <CardHeader className="pb-4">
                                              <div className="flex justify-between items-start">
                                                   <div>
@@ -121,8 +120,8 @@ export default function InvestmentPlansPage() {
                                                   </div>
                                                   <Badge variant="outline" className="text-xs">
                                                        {plan.tier <= 3 ? 'Starter' :
-                                                        plan.tier <= 5 ? 'Professional' :
-                                                         plan.tier <= 7 ? 'Premium' : 'Exclusive'}
+                                                            plan.tier <= 5 ? 'Professional' :
+                                                                 plan.tier <= 7 ? 'Premium' : 'Exclusive'}
                                                   </Badge>
                                              </div>
                                         </CardHeader>
@@ -137,7 +136,7 @@ export default function InvestmentPlansPage() {
                                                        <p className="font-semibold">{plan.duration}</p>
                                                   </div>
                                              </div>
-                                             
+
                                              <div className="text-center p-4 bg-gradient-to-r from-blue-50 to-green-50 rounded-lg">
                                                   <p className="text-sm text-muted-foreground">Return on Investment</p>
                                                   <p className="text-3xl font-bold text-green-600">{plan.roi}</p>
