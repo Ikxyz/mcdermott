@@ -43,7 +43,7 @@ export function NewInvestmentFlow({ isOpen, onClose, preselectedTier }: NewInves
      const selectedPlan = investmentTiers.find((plan: InvestmentTier) => plan.tier === selectedTier);
      const amount = parseFloat(investmentAmount) || 0;
      const roiPercentage = selectedPlan ? parseFloat(selectedPlan.roi.replace('%', '')) : 0;
-     const projectedROI = amount * roiPercentage / 100;
+     const projectedROI = (amount * roiPercentage) / 100;
      const totalReturn = amount + projectedROI;
 
      const isAmountValid = amount >= (selectedPlan?.minInvestment || 0) && amount <= (selectedPlan?.maxInvestment || 0);
@@ -291,13 +291,13 @@ export function NewInvestmentFlow({ isOpen, onClose, preselectedTier }: NewInves
                                                                  </div>
                                                             </div>
 
-                                                            {amount > 0 && (
-                                                                 <div className="p-3 bg-blue-50 rounded-lg">
-                                                                      <p className="text-sm text-blue-700 text-center">
-                                                                           You&apos;ll earn <strong>{formatCurrency(projectedROI)}</strong> in returns
-                                                                      </p>
-                                                                 </div>
-                                                            )}
+                                                                                                                   {amount > 0 && (
+                                                            <div className="p-3 bg-blue-50 rounded-lg">
+                                                                 <p className="text-sm text-blue-700 text-center">
+                                                                      You&apos;ll earn <strong>{formatCurrency(projectedROI || 0)}</strong> in returns
+                                                                 </p>
+                                                            </div>
+                                                       )}
                                                        </CardContent>
                                                   </Card>
                                              </div>
@@ -427,11 +427,11 @@ export function NewInvestmentFlow({ isOpen, onClose, preselectedTier }: NewInves
                                                             </div>
                                                             <div className="flex justify-between">
                                                                  <span className="text-slate-600">Investment Source:</span>
-                                                                 <span className="font-medium capitalize">{investmentSource.replace('_', ' ')}</span>
+                                                                 <span className="font-medium capitalize">{investmentSource ? investmentSource.replace('_', ' ') : 'Not specified'}</span>
                                                             </div>
                                                             <div className="flex justify-between">
                                                                  <span className="text-slate-600">Payment Method:</span>
-                                                                 <span className="font-medium capitalize">{paymentMethod.replace('_', ' ')}</span>
+                                                                 <span className="font-medium capitalize">{paymentMethod ? paymentMethod.replace('_', ' ') : 'Not specified'}</span>
                                                             </div>
                                                             <div className="border-t pt-3">
                                                                  <div className="flex justify-between font-bold text-lg">
@@ -454,11 +454,11 @@ export function NewInvestmentFlow({ isOpen, onClose, preselectedTier }: NewInves
 
                                                   <div className="space-y-4">
                                                        <div className="flex items-start space-x-3">
-                                                            <Checkbox
-                                                                 id="terms"
-                                                                 checked={agreeToTerms}
-                                                                 onCheckedChange={(checked: boolean) => setAgreeToTerms(checked)}
-                                                            />
+                                                                                                         <Checkbox
+                                                  id="terms"
+                                                  checked={agreeToTerms}
+                                                  onCheckedChange={(checked) => setAgreeToTerms(Boolean(checked))}
+                                             />
                                                             <label htmlFor="terms" className="text-sm text-slate-600 leading-5">
                                                                  I agree to the{" "}
                                                                  <a href="#" className="text-blue-600 hover:underline">
