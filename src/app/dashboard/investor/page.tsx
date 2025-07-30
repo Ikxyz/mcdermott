@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import {
-  investmentPlans,
+  investmentTiers,
   currentInvestor,
   getActiveInvestments,
   formatCurrency,
@@ -133,7 +133,7 @@ export default function InvestorDashboard() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {investmentPlans.slice(0, 4).map((tier) => (
+              {investmentTiers.slice(0, 4).map((tier) => (
                 <div key={tier.tier} className="p-4 border border-slate-200 rounded-lg hover:border-blue-300 hover:shadow-sm transition-all">
                   <div className="flex items-center justify-between mb-2">
                     <Badge variant="outline" className="text-xs font-medium">

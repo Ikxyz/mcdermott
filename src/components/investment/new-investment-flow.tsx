@@ -40,11 +40,11 @@ export function NewInvestmentFlow({ isOpen, onClose, preselectedTier }: NewInves
      const [agreeToTerms, setAgreeToTerms] = useState(false);
      const [isProcessing, setIsProcessing] = useState(false);
 
-         const selectedPlan = investmentTiers.find((plan: InvestmentTier) => plan.tier === selectedTier);
-    const amount = parseFloat(investmentAmount) || 0;
-    const roiPercentage = selectedPlan ? parseFloat(selectedPlan.roi.replace('%', '')) : 0;
-    const projectedROI = amount * roiPercentage / 100;
-    const totalReturn = amount + projectedROI;
+     const selectedPlan = investmentTiers.find((plan: InvestmentTier) => plan.tier === selectedTier);
+     const amount = parseFloat(investmentAmount) || 0;
+     const roiPercentage = selectedPlan ? parseFloat(selectedPlan.roi.replace('%', '')) : 0;
+     const projectedROI = amount * roiPercentage / 100;
+     const totalReturn = amount + projectedROI;
 
      const isAmountValid = amount >= (selectedPlan?.minInvestment || 0) && amount <= (selectedPlan?.maxInvestment || 0);
 
@@ -125,8 +125,8 @@ export function NewInvestmentFlow({ isOpen, onClose, preselectedTier }: NewInves
                               {steps.map((step) => (
                                    <div key={step.number} className="flex flex-col items-center relative z-10">
                                         <div className={`w-10 h-10 rounded-full flex items-center justify-center font-medium text-sm transition-colors ${currentStep >= step.number
-                                                  ? 'bg-blue-600 text-white'
-                                                  : 'bg-slate-200 text-slate-600'
+                                             ? 'bg-blue-600 text-white'
+                                             : 'bg-slate-200 text-slate-600'
                                              }`}>
                                              {currentStep > step.number ? (
                                                   <CheckCircle className="h-5 w-5" />
@@ -151,13 +151,13 @@ export function NewInvestmentFlow({ isOpen, onClose, preselectedTier }: NewInves
                                              <p className="text-slate-600">Select the tier that matches your investment goals</p>
                                         </div>
 
-                                                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                             {investmentTiers.map((plan: InvestmentTier) => (
+                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                             {investmentTiers.map((plan: InvestmentTier) => (
                                                   <Card
                                                        key={plan.tier}
                                                        className={`cursor-pointer transition-all duration-200 hover:shadow-lg ${selectedTier === plan.tier
-                                                                 ? 'ring-2 ring-blue-500 shadow-lg'
-                                                                 : 'hover:ring-1 hover:ring-slate-300'
+                                                            ? 'ring-2 ring-blue-500 shadow-lg'
+                                                            : 'hover:ring-1 hover:ring-slate-300'
                                                             }`}
                                                        onClick={() => setSelectedTier(plan.tier)}
                                                   >
@@ -348,8 +348,8 @@ export function NewInvestmentFlow({ isOpen, onClose, preselectedTier }: NewInves
                                                        <Card
                                                             key={method.id}
                                                             className={`cursor-pointer transition-all duration-200 hover:shadow-lg ${paymentMethod === method.id
-                                                                      ? 'ring-2 ring-blue-500 shadow-lg'
-                                                                      : 'hover:ring-1 hover:ring-slate-300'
+                                                                 ? 'ring-2 ring-blue-500 shadow-lg'
+                                                                 : 'hover:ring-1 hover:ring-slate-300'
                                                                  }`}
                                                             onClick={() => setPaymentMethod(method.id)}
                                                        >
@@ -370,8 +370,8 @@ export function NewInvestmentFlow({ isOpen, onClose, preselectedTier }: NewInves
                                                                            <p className="text-sm text-slate-600 mt-1">{method.description}</p>
                                                                       </div>
                                                                       <div className={`w-5 h-5 rounded-full border-2 ${paymentMethod === method.id
-                                                                                ? 'bg-blue-600 border-blue-600'
-                                                                                : 'border-slate-300'
+                                                                           ? 'bg-blue-600 border-blue-600'
+                                                                           : 'border-slate-300'
                                                                            }`}>
                                                                            {paymentMethod === method.id && (
                                                                                 <CheckCircle className="h-3 w-3 text-white m-0.5" />

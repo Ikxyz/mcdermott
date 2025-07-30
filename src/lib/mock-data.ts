@@ -401,8 +401,25 @@ export const getWithdrawalStatus = (status: string): { color: string; label: str
 
 // Utility function to format currency
 export const formatCurrency = (amount: number): string => {
-	return new Intl.NumberFormat('en-US', {
-		style: 'currency',
-		currency: 'USD'
+	return new Intl.NumberFormat("en-US", {
+		style: "currency",
+		currency: "USD",
 	}).format(amount);
+};
+
+// Utility function to format dates
+export const formatDate = (date: string): string => {
+	return new Intl.DateTimeFormat("en-US", {
+		year: "numeric",
+		month: "short",
+		day: "numeric"
+	}).format(new Date(date));
+};
+
+// Get active investments for current investor
+export const getActiveInvestments = () => {
+	return mockInvestments.filter(investment => 
+		investment.investorId === currentInvestor.id && 
+		investment.status === "active"
+	);
 };
