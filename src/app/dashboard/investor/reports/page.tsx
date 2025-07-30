@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -12,133 +12,108 @@ import {
   FileText,
   Download,
   Calendar,
-  BarChart3,
   PieChart,
+  BarChart3,
   TrendingUp,
   DollarSign,
-  Clock,
-  CheckCircle,
   Eye,
   Printer,
-  Mail,
-  Filter
+  Share2,
+  Clock,
+  CheckCircle,
+  AlertCircle
 } from "lucide-react";
-import {
-  investorInvestments,
-  transactions,
-  withdrawalRequests,
-  performanceData,
-  currentInvestor,
-  formatCurrency,
-  formatDate,
-  getRecentTransactions
-} from "@/lib/mock-data";
+import { mockInvestments, mockTransactions, mockWithdrawals, currentInvestor, investmentTiers } from "@/lib/mock-data";
 
 export default function StatementsReportsPage() {
-  const [selectedPeriod, setSelectedPeriod] = useState("12months");
-  const [selectedReportType, setSelectedReportType] = useState("comprehensive");
-  const [isGenerating, setIsGenerating] = useState(false);
+  const [selectedYear, setSelectedYear] = useState("2024");
+  const [selectedQuarter, setSelectedQuarter] = useState("Q4");
+  const [reportType, setReportType] = useState("annual");
 
-  const recentTransactions = getRecentTransactions(10);
-  const completedInvestments = investorInvestments.filter(inv => inv.status === 'completed');
-  const activeInvestments = investorInvestments.filter(inv => inv.status === 'active');
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+  };
 
-  const reportTypes = [
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', { 
+      year: 'numeric', 
+      month: 'short', 
+      day: 'numeric' 
+    });
+  };
+
+  const handleGenerateReport = (type: string, period: string) => {
+    // Mock PDF generation
+    alert(`Generating ${type} report for ${period}. This would normally trigger a PDF download.`);
+  };
+
+  // Available reports
+  const availableReports = [
     {
-      id: "comprehensive",
-      name: "Comprehensive Portfolio Report",
-      description: "Complete overview of all investments, transactions, and performance",
-      icon: BarChart3,
-      size: "15-25 pages"
+      id: 'annual-2024',
+      type: 'Annual Statement',
+      period: '2024',
+      status: 'available',
+      generatedDate: '2024-12-01',
+      size: '2.3 MB',
+      description: 'Complete annual investment statement with all transactions and performance metrics'
     },
     {
-      id: "investment",
-      name: "Investment Summary",
-      description: "Details of all active and completed investments",
+      id: 'q4-2024',
+      type: 'Quarterly Report',
+      period: 'Q4 2024',
+      status: 'available',
+      generatedDate: '2024-12-15',
+      size: '1.8 MB',
+      description: 'Quarterly performance report with ROI analysis and investment breakdown'
+    },
+    {
+      id: 'q3-2024',
+      type: 'Quarterly Report',
+      period: 'Q3 2024',
+      status: 'available',
+      generatedDate: '2024-09-30',
+      size: '1.6 MB',
+      description: 'Q3 investment performance and transaction summary'
+    },
+    {
+      id: 'tax-2024',
+      type: 'Tax Statement',
+      period: '2024',
+      status: 'pending',
+      generatedDate: null,
+      size: null,
+      description: 'Annual tax statement for investment gains and withholdings'
+    }
+  ];
+
+  // Report templates
+  const reportTemplates = [
+    {
+      name: 'Investment Summary',
+      description: 'Overview of all investments and current portfolio value',
       icon: PieChart,
-      size: "8-12 pages"
+      type: 'summary'
     },
     {
-      id: "performance",
-      name: "Performance Report",
-      description: "ROI analysis, growth charts, and performance metrics",
+      name: 'Performance Analysis',
+      description: 'Detailed ROI analysis and performance metrics',
       icon: TrendingUp,
-      size: "10-15 pages"
+      type: 'performance'
     },
     {
-      id: "transactions",
-      name: "Transaction History",
-      description: "Complete record of all transactions and withdrawals",
+      name: 'Transaction History',
+      description: 'Complete transaction log with all activities',
+      icon: BarChart3,
+      type: 'transactions'
+    },
+    {
+      name: 'Tax Documentation',
+      description: 'Tax-ready statements for investment income',
       icon: FileText,
-      size: "5-10 pages"
-    },
-    {
-      id: "tax",
-      name: "Tax Statement",
-      description: "Tax-ready document with all necessary investment details",
-      icon: DollarSign,
-      size: "3-5 pages"
+      type: 'tax'
     }
   ];
-
-  const availableStatements = [
-    {
-      id: "2024-q4",
-      title: "Q4 2024 Investment Statement",
-      period: "Oct - Dec 2024",
-      type: "Quarterly",
-      generated: "2024-12-01",
-      status: "ready",
-      fileSize: "2.3 MB"
-    },
-    {
-      id: "2024-q3",
-      title: "Q3 2024 Investment Statement",
-      period: "Jul - Sep 2024",
-      type: "Quarterly",
-      generated: "2024-09-30",
-      status: "ready",
-      fileSize: "1.8 MB"
-    },
-    {
-      id: "2024-annual",
-      title: "2024 Annual Report",
-      period: "Jan - Dec 2024",
-      type: "Annual",
-      generated: "2024-11-15",
-      status: "ready",
-      fileSize: "4.7 MB"
-    },
-    {
-      id: "2024-tax",
-      title: "2024 Tax Document",
-      period: "Tax Year 2024",
-      type: "Tax",
-      generated: "2024-12-15",
-      status: "ready",
-      fileSize: "1.2 MB"
-    }
-  ];
-
-  const handleGenerateReport = async () => {
-    setIsGenerating(true);
-    
-    // Simulate PDF generation
-    setTimeout(() => {
-      setIsGenerating(false);
-      alert(`${reportTypes.find(r => r.id === selectedReportType)?.name} has been generated successfully!`);
-    }, 3000);
-  };
-
-  const handleDownloadStatement = (statementId: string) => {
-    // Simulate download
-    const statement = availableStatements.find(s => s.id === statementId);
-    alert(`Downloading ${statement?.title}...`);
-  };
-
-  const getStatusColor = (status: string) => {
-    return status === 'ready' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-amber-50 text-amber-700 border-amber-200';
-  };
 
   return (
     <DashboardLayout userRole="investor">
@@ -149,260 +124,144 @@ export default function StatementsReportsPage() {
             <h1 className="text-3xl font-bold text-slate-900">Statements & Reports</h1>
             <p className="text-slate-600 mt-1">Generate and download your investment reports and statements</p>
           </div>
-          <div className="flex items-center space-x-3 mt-4 sm:mt-0">
-            <Button variant="outline" className="flex items-center space-x-2">
-              <Mail className="h-4 w-4" />
-              <span>Email Reports</span>
-            </Button>
-            <Button className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700">
-              <Printer className="h-4 w-4" />
-              <span>Print Reports</span>
-            </Button>
-          </div>
+          <Button className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 mt-4 sm:mt-0">
+            <Download className="h-4 w-4" />
+            <span>Generate New Report</span>
+          </Button>
         </div>
 
         {/* Quick Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <Card className="border-green-200 bg-gradient-to-br from-green-50 to-green-100">
             <CardContent className="p-6">
-              <div className="flex items-center space-x-2">
-                <div className="p-2 bg-blue-50 rounded-lg">
-                  <FileText className="h-5 w-5 text-blue-600" />
-                </div>
+              <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Available Reports</p>
-                  <p className="text-2xl font-bold text-slate-900">{availableStatements.length}</p>
+                  <p className="text-sm font-medium text-green-700">Available Reports</p>
+                  <p className="text-2xl font-bold text-green-900">{availableReports.filter(r => r.status === 'available').length}</p>
                 </div>
+                <FileText className="h-8 w-8 text-green-600" />
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100">
             <CardContent className="p-6">
-              <div className="flex items-center space-x-2">
-                <div className="p-2 bg-green-50 rounded-lg">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
-                </div>
+              <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Total Transactions</p>
-                  <p className="text-2xl font-bold text-slate-900">{transactions.length}</p>
+                  <p className="text-sm font-medium text-blue-700">Total Downloads</p>
+                  <p className="text-2xl font-bold text-blue-900">12</p>
                 </div>
+                <Download className="h-8 w-8 text-blue-600" />
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-purple-200 bg-gradient-to-br from-purple-50 to-purple-100">
             <CardContent className="p-6">
-              <div className="flex items-center space-x-2">
-                <div className="p-2 bg-emerald-50 rounded-lg">
-                  <TrendingUp className="h-5 w-5 text-emerald-600" />
-                </div>
+              <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Portfolio Performance</p>
-                  <p className="text-2xl font-bold text-slate-900">
-                    +{((currentInvestor.totalROI / currentInvestor.totalInvested) * 100).toFixed(1)}%
-                  </p>
+                  <p className="text-sm font-medium text-purple-700">Last Generated</p>
+                  <p className="text-2xl font-bold text-purple-900">Dec 15</p>
                 </div>
+                <Calendar className="h-8 w-8 text-purple-600" />
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-orange-200 bg-gradient-to-br from-orange-50 to-orange-100">
             <CardContent className="p-6">
-              <div className="flex items-center space-x-2">
-                <div className="p-2 bg-amber-50 rounded-lg">
-                  <Calendar className="h-5 w-5 text-amber-600" />
-                </div>
+              <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Investment Period</p>
-                  <p className="text-2xl font-bold text-slate-900">12</p>
-                  <p className="text-xs text-slate-600">months</p>
+                  <p className="text-sm font-medium text-orange-700">YTD Performance</p>
+                  <p className="text-2xl font-bold text-orange-900">+20.3%</p>
                 </div>
+                <TrendingUp className="h-8 w-8 text-orange-600" />
               </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* Main Content Tabs */}
-        <Tabs defaultValue="generate" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3 lg:w-[600px]">
-            <TabsTrigger value="generate">Generate New Report</TabsTrigger>
-            <TabsTrigger value="statements">Available Statements</TabsTrigger>
-            <TabsTrigger value="archive">Report Archive</TabsTrigger>
+        {/* Reports Tabs */}
+        <Tabs defaultValue="available" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-3 lg:w-96">
+            <TabsTrigger value="available">Available Reports</TabsTrigger>
+            <TabsTrigger value="generate">Generate New</TabsTrigger>
+            <TabsTrigger value="templates">Templates</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="generate">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              {/* Report Generator */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
-                    <BarChart3 className="h-5 w-5" />
-                    <span>Custom Report Generator</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="space-y-4">
-                    <div>
-                      <label className="text-sm font-medium text-slate-700 mb-2 block">Report Type</label>
-                      <Select value={selectedReportType} onValueChange={setSelectedReportType}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {reportTypes.map((type) => (
-                            <SelectItem key={type.id} value={type.id}>
-                              {type.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div>
-                      <label className="text-sm font-medium text-slate-700 mb-2 block">Time Period</label>
-                      <Select value={selectedPeriod} onValueChange={setSelectedPeriod}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="1month">Last Month</SelectItem>
-                          <SelectItem value="3months">Last 3 Months</SelectItem>
-                          <SelectItem value="6months">Last 6 Months</SelectItem>
-                          <SelectItem value="12months">Last 12 Months</SelectItem>
-                          <SelectItem value="all">All Time</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
-                  {selectedReportType && (
-                    <div className="p-4 bg-slate-50 rounded-lg">
-                      <div className="flex items-start space-x-3">
-                        {reportTypes.find(r => r.id === selectedReportType)?.icon && (
-                          <div className="p-2 bg-blue-50 rounded-lg">
-                            {(() => {
-                              const IconComponent = reportTypes.find(r => r.id === selectedReportType)?.icon;
-                              return IconComponent ? <IconComponent className="h-5 w-5 text-blue-600" /> : null;
-                            })()}
-                          </div>
-                        )}
-                        <div>
-                          <h4 className="font-semibold text-slate-900">
-                            {reportTypes.find(r => r.id === selectedReportType)?.name}
-                          </h4>
-                          <p className="text-sm text-slate-600 mt-1">
-                            {reportTypes.find(r => r.id === selectedReportType)?.description}
-                          </p>
-                          <p className="text-xs text-slate-500 mt-2">
-                            Estimated size: {reportTypes.find(r => r.id === selectedReportType)?.size}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  <Alert>
-                    <FileText className="h-4 w-4" />
-                    <AlertDescription>
-                      Reports are generated in PDF format and include official McDermott Investment Platform branding.
-                    </AlertDescription>
-                  </Alert>
-
-                  <Button 
-                    onClick={handleGenerateReport}
-                    className="w-full bg-blue-600 hover:bg-blue-700"
-                    disabled={isGenerating}
-                  >
-                    {isGenerating ? (
-                      <>
-                        <Clock className="h-4 w-4 mr-2 animate-spin" />
-                        Generating Report...
-                      </>
-                    ) : (
-                      <>
-                        <Download className="h-4 w-4 mr-2" />
-                        Generate & Download Report
-                      </>
-                    )}
-                  </Button>
-                </CardContent>
-              </Card>
-
-              {/* Report Preview */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Report Preview</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="aspect-[3/4] bg-gradient-to-br from-slate-50 to-blue-50 rounded-lg border border-slate-200 flex items-center justify-center">
-                      <div className="text-center">
-                        <FileText className="h-16 w-16 text-slate-400 mx-auto mb-4" />
-                        <h3 className="font-semibold text-slate-900 mb-2">Report Preview</h3>
-                        <p className="text-sm text-slate-600">
-                          Select a report type to see preview
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4 text-center">
-                      <div className="p-3 bg-blue-50 rounded-lg">
-                        <p className="text-lg font-bold text-blue-600">{activeInvestments.length}</p>
-                        <p className="text-xs text-slate-600">Active Investments</p>
-                      </div>
-                      <div className="p-3 bg-green-50 rounded-lg">
-                        <p className="text-lg font-bold text-green-600">{formatCurrency(currentInvestor.totalROI)}</p>
-                        <p className="text-xs text-slate-600">Total ROI</p>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="statements">
-            <div className="space-y-4">
-              {availableStatements.map((statement) => (
-                <Card key={statement.id} className="hover:shadow-lg transition-shadow">
+          {/* Available Reports Tab */}
+          <TabsContent value="available" className="space-y-6">
+            <div className="grid gap-6">
+              {availableReports.map((report) => (
+                <Card key={report.id} className="border-slate-200 hover:shadow-lg transition-shadow">
                   <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-start space-x-4">
-                        <div className="p-3 bg-blue-50 rounded-lg">
-                          <FileText className="h-6 w-6 text-blue-600" />
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center space-x-4">
+                        <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${
+                          report.status === 'available' ? 'bg-green-100' : 'bg-yellow-100'
+                        }`}>
+                          {report.status === 'available' ? (
+                            <FileText className="h-6 w-6 text-green-600" />
+                          ) : (
+                            <Clock className="h-6 w-6 text-yellow-600" />
+                          )}
                         </div>
                         <div>
-                          <h3 className="font-semibold text-slate-900">{statement.title}</h3>
-                          <p className="text-slate-600 mt-1">{statement.period}</p>
-                          <div className="flex items-center space-x-4 mt-2">
-                            <Badge variant="outline" className={getStatusColor(statement.status)}>
-                              <CheckCircle className="h-3 w-3 mr-1" />
-                              Ready
-                            </Badge>
-                            <span className="text-sm text-slate-600">
-                              Generated: {formatDate(statement.generated)}
-                            </span>
-                            <span className="text-sm text-slate-600">
-                              Size: {statement.fileSize}
-                            </span>
-                          </div>
+                          <h3 className="font-semibold text-lg">{report.type}</h3>
+                          <p className="text-sm text-slate-600">{report.period}</p>
                         </div>
                       </div>
-                      <div className="flex items-center space-x-2">
-                        <Button variant="outline" size="sm">
-                          <Eye className="h-4 w-4 mr-2" />
-                          Preview
-                        </Button>
-                        <Button 
-                          size="sm" 
-                          className="bg-blue-600 hover:bg-blue-700"
-                          onClick={() => handleDownloadStatement(statement.id)}
-                        >
-                          <Download className="h-4 w-4 mr-2" />
-                          Download
-                        </Button>
+                      <Badge className={report.status === 'available' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}>
+                        {report.status === 'available' ? 'Available' : 'Pending'}
+                      </Badge>
+                    </div>
+
+                    <p className="text-slate-600 mb-4">{report.description}</p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                      <div>
+                        <p className="text-sm text-slate-600">Generated Date</p>
+                        <p className="font-medium">{report.generatedDate ? formatDate(report.generatedDate) : 'Pending'}</p>
                       </div>
+                      <div>
+                        <p className="text-sm text-slate-600">File Size</p>
+                        <p className="font-medium">{report.size || 'N/A'}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-slate-600">Format</p>
+                        <p className="font-medium">PDF</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-4 border-t border-slate-200">
+                      <div className="flex space-x-2">
+                        {report.status === 'available' && (
+                          <>
+                            <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                              <Download className="h-4 w-4 mr-1" />
+                              Download
+                            </Button>
+                            <Button variant="outline" size="sm">
+                              <Eye className="h-4 w-4 mr-1" />
+                              Preview
+                            </Button>
+                            <Button variant="outline" size="sm">
+                              <Share2 className="h-4 w-4 mr-1" />
+                              Share
+                            </Button>
+                          </>
+                        )}
+                        {report.status === 'pending' && (
+                          <Button variant="outline" size="sm" disabled>
+                            <Clock className="h-4 w-4 mr-1" />
+                            Generating...
+                          </Button>
+                        )}
+                      </div>
+                      <Button variant="ghost" size="sm">
+                        <Printer className="h-4 w-4 mr-1" />
+                        Print
+                      </Button>
                     </div>
                   </CardContent>
                 </Card>
@@ -410,87 +269,173 @@ export default function StatementsReportsPage() {
             </div>
           </TabsContent>
 
-          <TabsContent value="archive">
+          {/* Generate New Tab */}
+          <TabsContent value="generate" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <Filter className="h-5 w-5" />
-                    <span>Report Archive</span>
+                <CardTitle>Generate Custom Report</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Report Type</label>
+                    <Select value={reportType} onValueChange={setReportType}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select report type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="annual">Annual Statement</SelectItem>
+                        <SelectItem value="quarterly">Quarterly Report</SelectItem>
+                        <SelectItem value="monthly">Monthly Summary</SelectItem>
+                        <SelectItem value="tax">Tax Statement</SelectItem>
+                        <SelectItem value="performance">Performance Analysis</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
-                  <Button variant="outline" size="sm">
-                    <Calendar className="h-4 w-4 mr-2" />
-                    Filter by Date
-                  </Button>
-                </CardTitle>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Year</label>
+                    <Select value={selectedYear} onValueChange={setSelectedYear}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select year" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="2024">2024</SelectItem>
+                        <SelectItem value="2023">2023</SelectItem>
+                        <SelectItem value="2022">2022</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {reportType === 'quarterly' && (
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Quarter</label>
+                      <Select value={selectedQuarter} onValueChange={setSelectedQuarter}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select quarter" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Q1">Q1 (Jan-Mar)</SelectItem>
+                          <SelectItem value="Q2">Q2 (Apr-Jun)</SelectItem>
+                          <SelectItem value="Q3">Q3 (Jul-Sep)</SelectItem>
+                          <SelectItem value="Q4">Q4 (Oct-Dec)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                </div>
+
+                <Alert>
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription>
+                    Report generation may take 1-2 minutes depending on the data range. You'll receive an email notification when ready.
+                  </AlertDescription>
+                </Alert>
+
+                <Button 
+                  onClick={() => handleGenerateReport(reportType, `${selectedQuarter} ${selectedYear}`)}
+                  className="w-full bg-blue-600 hover:bg-blue-700"
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  Generate Report
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* Report Preview */}
+            <Card>
+              <CardHeader>
+                <CardTitle>What's Included in Your Report</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-6">
-                  {/* Summary Stats */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="text-center p-4 bg-blue-50 rounded-lg">
-                      <p className="text-2xl font-bold text-blue-600">{transactions.length}</p>
-                      <p className="text-sm text-slate-600">Total Transactions</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <div className="flex items-center space-x-3">
+                      <CheckCircle className="h-5 w-5 text-green-600" />
+                      <span>Investment Portfolio Summary</span>
                     </div>
-                    <div className="text-center p-4 bg-green-50 rounded-lg">
-                      <p className="text-2xl font-bold text-green-600">{completedInvestments.length}</p>
-                      <p className="text-sm text-slate-600">Completed Investments</p>
+                    <div className="flex items-center space-x-3">
+                      <CheckCircle className="h-5 w-5 text-green-600" />
+                      <span>ROI Performance Analysis</span>
                     </div>
-                    <div className="text-center p-4 bg-amber-50 rounded-lg">
-                      <p className="text-2xl font-bold text-amber-600">{withdrawalRequests.length}</p>
-                      <p className="text-sm text-slate-600">Withdrawal Requests</p>
+                    <div className="flex items-center space-x-3">
+                      <CheckCircle className="h-5 w-5 text-green-600" />
+                      <span>Transaction History</span>
                     </div>
-                  </div>
-
-                  {/* Recent Transactions Preview */}
-                  <div>
-                    <h4 className="font-semibold text-slate-900 mb-4">Recent Transaction History</h4>
-                    <div className="space-y-3">
-                      {recentTransactions.slice(0, 5).map((transaction) => (
-                        <div key={transaction.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                          <div className="flex items-center space-x-3">
-                            <div className={`p-2 rounded-lg ${
-                              transaction.type === 'investment' ? 'bg-blue-50' :
-                              transaction.type === 'withdrawal' ? 'bg-red-50' : 'bg-green-50'
-                            }`}>
-                              {transaction.type === 'investment' ? (
-                                <TrendingUp className="h-4 w-4 text-blue-600" />
-                              ) : transaction.type === 'withdrawal' ? (
-                                <Download className="h-4 w-4 text-red-600" />
-                              ) : (
-                                <DollarSign className="h-4 w-4 text-green-600" />
-                              )}
-                            </div>
-                            <div>
-                              <p className="font-medium text-slate-900">{transaction.description}</p>
-                              <p className="text-sm text-slate-600">{formatDate(transaction.date)}</p>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <p className={`font-semibold ${
-                              transaction.type === 'withdrawal' ? 'text-red-600' : 'text-green-600'
-                            }`}>
-                              {transaction.type === 'withdrawal' ? '-' : '+'}
-                              {formatCurrency(transaction.amount)}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
+                    <div className="flex items-center space-x-3">
+                      <CheckCircle className="h-5 w-5 text-green-600" />
+                      <span>Withdrawal Records</span>
                     </div>
                   </div>
-
-                  <div className="text-center">
-                    <Button variant="outline" className="w-full">
-                      <Eye className="h-4 w-4 mr-2" />
-                      View Complete Archive
-                    </Button>
+                  <div className="space-y-4">
+                    <div className="flex items-center space-x-3">
+                      <CheckCircle className="h-5 w-5 text-green-600" />
+                      <span>Tier-wise Performance</span>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      <CheckCircle className="h-5 w-5 text-green-600" />
+                      <span>Financial Metrics</span>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      <CheckCircle className="h-5 w-5 text-green-600" />
+                      <span>Visual Charts & Graphs</span>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      <CheckCircle className="h-5 w-5 text-green-600" />
+                      <span>Compliance Documentation</span>
+                    </div>
                   </div>
                 </div>
               </CardContent>
             </Card>
           </TabsContent>
+
+          {/* Templates Tab */}
+          <TabsContent value="templates" className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {reportTemplates.map((template) => (
+                <Card key={template.type} className="border-slate-200 hover:shadow-lg transition-shadow cursor-pointer">
+                  <CardContent className="p-6">
+                    <div className="flex items-center space-x-4 mb-4">
+                      <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <template.icon className="h-6 w-6 text-blue-600" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-lg">{template.name}</h3>
+                        <p className="text-sm text-slate-600">{template.description}</p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3 mb-4">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-slate-600">Format:</span>
+                        <span>PDF</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-slate-600">Estimated Size:</span>
+                        <span>1.5 - 3.0 MB</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-slate-600">Generation Time:</span>
+                        <span>1-2 minutes</span>
+                      </div>
+                    </div>
+
+                    <Button 
+                      variant="outline" 
+                      className="w-full"
+                      onClick={() => handleGenerateReport(template.name, selectedYear)}
+                    >
+                      <Download className="h-4 w-4 mr-2" />
+                      Generate {template.name}
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
         </Tabs>
       </div>
     </DashboardLayout>
   );
-} 
+}

@@ -161,26 +161,36 @@ export function DashboardLayout({ children, userRole }: DashboardLayoutProps) {
                                         <h4 className="text-xs font-semibold text-slate-600 uppercase tracking-wide mb-3">Quick Access</h4>
                                         <div className="grid grid-cols-4 gap-2">
                                              {[1, 2, 3, 4].map((tier) => (
-                                                  <Button
+                                                  <Link
                                                        key={tier}
-                                                       variant="outline"
-                                                       size="sm"
-                                                       className="h-8 text-xs font-medium hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700"
+                                                       href={`/dashboard/investor/invest?tier=${tier}`}
+                                                       className="block"
                                                   >
-                                                       T{tier}
-                                                  </Button>
+                                                       <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            className="h-8 w-full text-xs font-medium hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 transition-colors"
+                                                       >
+                                                            T{tier}
+                                                       </Button>
+                                                  </Link>
                                              ))}
                                         </div>
                                         <div className="grid grid-cols-4 gap-2 mt-2">
                                              {[5, 6, 7, 8].map((tier) => (
-                                                  <Button
+                                                  <Link
                                                        key={tier}
-                                                       variant="outline"
-                                                       size="sm"
-                                                       className="h-8 text-xs font-medium hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700"
+                                                       href={`/dashboard/investor/invest?tier=${tier}`}
+                                                       className="block"
                                                   >
-                                                       T{tier}
-                                                  </Button>
+                                                       <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            className="h-8 w-full text-xs font-medium hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 transition-colors"
+                                                       >
+                                                            T{tier}
+                                                       </Button>
+                                                  </Link>
                                              ))}
                                         </div>
                                    </div>

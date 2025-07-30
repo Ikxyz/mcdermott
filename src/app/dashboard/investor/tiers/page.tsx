@@ -1,8 +1,16 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
      Target,
      TrendingUp,
@@ -12,128 +20,93 @@ import {
      Star,
      Shield,
      Zap,
-     Crown
+     Crown,
+     Plus,
+     CheckCircle,
+     AlertCircle,
+     Calculator
 } from "lucide-react";
-
-const investmentTiers = [
-     {
-          tier: 1,
-          range: "$5,000 - $10,000",
-          duration: "30 Days",
-          roi: "10%",
-          minInvestment: 5000,
-          maxInvestment: 10000,
-          color: "bg-slate-500",
-          bgColor: "bg-slate-50",
-          borderColor: "border-slate-200",
-          icon: Target,
-          level: "Entry",
-          description: "Perfect for first-time investors looking to test the waters"
-     },
-     {
-          tier: 2,
-          range: "$10,000 - $25,000",
-          duration: "60 Days",
-          roi: "15%",
-          minInvestment: 10000,
-          maxInvestment: 25000,
-          color: "bg-blue-500",
-          bgColor: "bg-blue-50",
-          borderColor: "border-blue-200",
-          icon: Target,
-          level: "Starter",
-          description: "Ideal for building your investment foundation"
-     },
-     {
-          tier: 3,
-          range: "$25,000 - $50,000",
-          duration: "90 Days",
-          roi: "20%",
-          minInvestment: 25000,
-          maxInvestment: 50000,
-          color: "bg-green-500",
-          bgColor: "bg-green-50",
-          borderColor: "border-green-200",
-          icon: TrendingUp,
-          level: "Growth",
-          description: "Accelerate your returns with medium-term growth"
-     },
-     {
-          tier: 4,
-          range: "$50,000 - $100,000",
-          duration: "150 Days",
-          roi: "25%",
-          minInvestment: 50000,
-          maxInvestment: 100000,
-          color: "bg-purple-500",
-          bgColor: "bg-purple-50",
-          borderColor: "border-purple-200",
-          icon: Star,
-          level: "Advanced",
-          description: "Enhanced returns for serious investors"
-     },
-     {
-          tier: 5,
-          range: "$100,000 - $500,000",
-          duration: "210 Days",
-          roi: "30%",
-          minInvestment: 100000,
-          maxInvestment: 500000,
-          color: "bg-orange-500",
-          bgColor: "bg-orange-50",
-          borderColor: "border-orange-200",
-          icon: Zap,
-          level: "Premium",
-          description: "High-value investments with premium returns"
-     },
-     {
-          tier: 6,
-          range: "$500,000 - $1,000,000",
-          duration: "300 Days",
-          roi: "35%",
-          minInvestment: 500000,
-          maxInvestment: 1000000,
-          color: "bg-red-500",
-          bgColor: "bg-red-50",
-          borderColor: "border-red-200",
-          icon: Shield,
-          level: "Elite",
-          description: "Exclusive tier for substantial portfolio growth"
-     },
-     {
-          tier: 7,
-          range: "$1,000,000 - $5,000,000",
-          duration: "365 Days",
-          roi: "40%",
-          minInvestment: 1000000,
-          maxInvestment: 5000000,
-          color: "bg-yellow-500",
-          bgColor: "bg-yellow-50",
-          borderColor: "border-yellow-200",
-          icon: Crown,
-          level: "Platinum",
-          description: "Ultra-high returns for major investors"
-     },
-     {
-          tier: 8,
-          range: "$5,000,000 - $10,000,000",
-          duration: "510 Days",
-          roi: "45%",
-          minInvestment: 5000000,
-          maxInvestment: 10000000,
-          color: "bg-gradient-to-r from-purple-600 to-pink-600",
-          bgColor: "bg-gradient-to-br from-purple-50 to-pink-50",
-          borderColor: "border-purple-300",
-          icon: Crown,
-          level: "Diamond",
-          description: "Maximum returns for institutional-level investments"
-     },
-];
+import { investmentPlans, formatCurrency } from "@/lib/mock-data";
 
 export default function InvestmentTiersPage() {
-     const calculateProjectedReturn = (investment: number, roi: string) => {
-          const roiPercent = parseInt(roi) / 100;
-          return investment * (1 + roiPercent);
+     const searchParams = useSearchParams();
+     const selectedTierParam = searchParams.get('tier');
+
+     const [selectedTier, setSelectedTier] = useState<number | null>(
+          selectedTierParam ? parseInt(selectedTierParam) : null
+     );
+     const [investmentAmount, setInvestmentAmount] = useState("");
+     const [isInvesting, setIsInvesting] = useState(false);
+     const [showInvestmentDialog, setShowInvestmentDialog] = useState(false);
+
+     // Enhanced tier data with colors and icons
+     const enhancedTiers = investmentPlans.map((tier, index) => ({
+          ...tier,
+          color: [
+               "bg-slate-500", "bg-blue-500", "bg-green-500", "bg-purple-500",
+               "bg-orange-500", "bg-red-500", "bg-indigo-500", "bg-yellow-500"
+          ][index],
+          bgColor: [
+               "bg-slate-50", "bg-blue-50", "bg-green-50", "bg-purple-50",
+               "bg-orange-50", "bg-red-50", "bg-indigo-50", "bg-yellow-50"
+          ][index],
+          borderColor: [
+               "border-slate-200", "border-blue-200", "border-green-200", "border-purple-200",
+               "border-orange-200", "border-red-200", "border-indigo-200", "border-yellow-200"
+          ][index],
+          icon: [Target, Star, Shield, Crown, Zap, TrendingUp, DollarSign, Crown][index],
+          level: ["Entry", "Starter", "Growth", "Advanced", "Premium", "Elite", "Professional", "Ultimate"][index],
+          description: [
+               "Perfect for first-time investors looking to test the waters",
+               "Ideal for building your investment foundation",
+               "Great for moderate risk-takers seeking steady growth",
+               "Perfect for experienced investors wanting higher returns",
+               "Premium tier for serious investors with substantial capital",
+               "Elite level for high-net-worth individuals",
+               "Professional grade investments for institutional-level returns",
+               "Ultimate tier for maximum returns and exclusive benefits"
+          ][index]
+     }));
+
+     useEffect(() => {
+          if (selectedTierParam) {
+               const tierNum = parseInt(selectedTierParam);
+               setSelectedTier(tierNum);
+               // Scroll to the specific tier
+               setTimeout(() => {
+                    const tierElement = document.getElementById(`tier-${tierNum}`);
+                    if (tierElement) {
+                         tierElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+               }, 100);
+          }
+     }, [selectedTierParam]);
+
+     const handleInvestment = async (tier: any) => {
+          const amount = parseFloat(investmentAmount);
+
+          if (amount < tier.minInvestment || amount > tier.maxInvestment) {
+               alert(`Investment amount must be between ${formatCurrency(tier.minInvestment)} and ${formatCurrency(tier.maxInvestment)}`);
+               return;
+          }
+
+          setIsInvesting(true);
+
+          // Simulate investment processing
+          setTimeout(() => {
+               setIsInvesting(false);
+               setShowInvestmentDialog(false);
+               setInvestmentAmount("");
+               alert(`Successfully invested ${formatCurrency(amount)} in Tier ${tier.tier}!`);
+          }, 2000);
+     };
+
+     const calculateReturns = (amount: number, roiPercentage: number) => {
+          const roi = (amount * roiPercentage) / 100;
+          return {
+               roi,
+               total: amount + roi
+          };
      };
 
      return (
@@ -146,201 +119,224 @@ export default function InvestmentTiersPage() {
                               <p className="text-slate-600 mt-1">Choose your investment level and maximize your returns</p>
                          </div>
                          <div className="flex items-center space-x-3 mt-4 sm:mt-0">
-                              <Button variant="outline">
-                                   Compare Tiers
+                              <Button variant="outline" className="flex items-center space-x-2">
+                                   <Calculator className="h-4 w-4" />
+                                   <span>ROI Calculator</span>
                               </Button>
-                              <Button className="bg-blue-600 hover:bg-blue-700">
-                                   Start Investing
+                              <Button className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700">
+                                   <TrendingUp className="h-4 w-4" />
+                                   <span>Compare Tiers</span>
                               </Button>
                          </div>
                     </div>
 
-                    {/* ROI Progression Chart */}
-                    <Card>
-                         <CardHeader>
-                              <CardTitle className="flex items-center space-x-2">
-                                   <TrendingUp className="h-5 w-5 text-blue-600" />
-                                   <span>ROI Progression Across Tiers</span>
-                              </CardTitle>
-                              <p className="text-sm text-slate-600">Higher tiers offer increased returns with longer commitment periods</p>
-                         </CardHeader>
-                         <CardContent>
-                              <div className="space-y-4">
-                                   {investmentTiers.map((tier, index) => (
-                                        <div key={tier.tier} className="flex items-center space-x-4">
-                                             <div className="w-16 text-center">
-                                                  <Badge variant="outline" className="text-xs">
-                                                       T{tier.tier}
-                                                  </Badge>
-                                             </div>
-                                             <div className="flex-1">
-                                                  <div className="flex items-center justify-between mb-2">
-                                                       <span className="text-sm font-medium text-slate-700">{tier.range}</span>
-                                                       <span className="text-lg font-bold text-green-600">{tier.roi}</span>
-                                                  </div>
-                                                  <Progress
-                                                       value={(parseInt(tier.roi) / 45) * 100}
-                                                       className="h-3"
-                                                  />
-                                             </div>
-                                             <div className="w-20 text-right">
-                                                  <span className="text-xs text-slate-500">{tier.duration}</span>
-                                             </div>
-                                        </div>
-                                   ))}
-                              </div>
-                         </CardContent>
-                    </Card>
+                    {selectedTierParam && (
+                         <Alert>
+                              <Target className="h-4 w-4" />
+                              <AlertDescription>
+                                   You've selected Tier {selectedTierParam}. Scroll down to see the details and start investing.
+                              </AlertDescription>
+                         </Alert>
+                    )}
 
                     {/* Investment Tiers Grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-                         {investmentTiers.map((tier) => {
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                         {enhancedTiers.map((tier) => {
                               const IconComponent = tier.icon;
-                              const isHighTier = tier.tier >= 6;
+                              const isSelected = selectedTier === tier.tier;
 
                               return (
                                    <Card
                                         key={tier.tier}
-                                        className={`relative overflow-hidden transition-all duration-300 hover:shadow-lg hover:scale-105 ${tier.borderColor} ${isHighTier ? 'ring-2 ring-yellow-200' : ''
+                                        id={`tier-${tier.tier}`}
+                                        className={`relative transition-all duration-300 hover:shadow-xl ${isSelected ? 'ring-2 ring-blue-500 shadow-lg scale-105' : 'hover:scale-102'
                                              }`}
                                    >
-                                        {isHighTier && (
-                                             <div className="absolute top-0 right-0 bg-yellow-400 text-yellow-900 text-xs font-bold px-2 py-1 rounded-bl-lg">
-                                                  PREMIUM
-                                             </div>
-                                        )}
-
-                                        <CardHeader className={`${tier.bgColor} border-b ${tier.borderColor}`}>
+                                        <CardHeader className={`${tier.bgColor} ${tier.borderColor} border-b`}>
                                              <div className="flex items-center justify-between">
-                                                  <div className="flex items-center space-x-2">
-                                                       <div className={`w-10 h-10 ${tier.color} rounded-lg flex items-center justify-center`}>
+                                                  <div className="flex items-center space-x-3">
+                                                       <div className={`p-2 ${tier.color} rounded-lg`}>
                                                             <IconComponent className="h-5 w-5 text-white" />
                                                        </div>
                                                        <div>
                                                             <CardTitle className="text-lg">Tier {tier.tier}</CardTitle>
-                                                            <p className="text-xs text-slate-500">{tier.level}</p>
+                                                            <Badge variant="outline" className="text-xs">
+                                                                 {tier.level}
+                                                            </Badge>
                                                        </div>
                                                   </div>
                                                   <div className="text-right">
-                                                       <div className="text-2xl font-bold text-green-600">{tier.roi}</div>
-                                                       <p className="text-xs text-slate-500">ROI</p>
+                                                       <p className="text-2xl font-bold text-slate-900">{tier.roi}</p>
+                                                       <p className="text-xs text-slate-600">ROI</p>
                                                   </div>
                                              </div>
                                         </CardHeader>
-
                                         <CardContent className="p-6 space-y-4">
-                                             <div>
-                                                  <p className="text-sm text-slate-600 mb-2">{tier.description}</p>
-                                             </div>
-
                                              <div className="space-y-3">
                                                   <div className="flex items-center justify-between">
                                                        <span className="text-sm text-slate-600">Investment Range</span>
-                                                       <span className="text-sm font-medium">{tier.range}</span>
+                                                       <span className="font-medium">{tier.range}</span>
                                                   </div>
-
                                                   <div className="flex items-center justify-between">
                                                        <span className="text-sm text-slate-600">Duration</span>
-                                                       <div className="flex items-center space-x-1">
-                                                            <Clock className="h-3 w-3 text-slate-400" />
-                                                            <span className="text-sm font-medium">{tier.duration}</span>
-                                                       </div>
-                                                  </div>
-
-                                                  <div className="flex items-center justify-between">
-                                                       <span className="text-sm text-slate-600">Min. Investment</span>
-                                                       <span className="text-sm font-medium">
-                                                            ${tier.minInvestment.toLocaleString()}
+                                                       <span className="font-medium flex items-center">
+                                                            <Clock className="h-4 w-4 mr-1" />
+                                                            {tier.duration}
                                                        </span>
                                                   </div>
+                                                  <div className="flex items-center justify-between">
+                                                       <span className="text-sm text-slate-600">Min Investment</span>
+                                                       <span className="font-medium">{formatCurrency(tier.minInvestment)}</span>
+                                                  </div>
                                              </div>
 
-                                             <div className="border-t pt-4">
-                                                  <div className="text-center mb-3">
-                                                       <p className="text-xs text-slate-500 mb-1">Projected Return on ${tier.minInvestment.toLocaleString()}</p>
-                                                       <p className="text-lg font-bold text-green-600">
-                                                            ${calculateProjectedReturn(tier.minInvestment, tier.roi).toLocaleString()}
+                                             <div className="pt-3 border-t border-slate-200">
+                                                  <p className="text-sm text-slate-600 mb-3">{tier.description}</p>
+                                             </div>
+
+                                             {/* Investment Example */}
+                                             <div className="p-3 bg-slate-50 rounded-lg">
+                                                  <p className="text-xs font-medium text-slate-700 mb-2">Example Investment</p>
+                                                  <div className="text-center">
+                                                       <p className="text-sm text-slate-600">Invest {formatCurrency(tier.minInvestment)}</p>
+                                                       <ArrowRight className="h-4 w-4 mx-auto my-1 text-slate-400" />
+                                                       <p className="text-sm font-bold text-green-600">
+                                                            Return {formatCurrency(tier.minInvestment + (tier.minInvestment * tier.roiPercentage / 100))}
                                                        </p>
                                                   </div>
-
-                                                  <Button
-                                                       className={`w-full ${isHighTier ? 'bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700' : 'bg-blue-600 hover:bg-blue-700'}`}
-                                                  >
-                                                       Invest in Tier {tier.tier}
-                                                       <ArrowRight className="h-4 w-4 ml-2" />
-                                                  </Button>
                                              </div>
+
+                                             <Dialog>
+                                                  <DialogTrigger asChild>
+                                                       <Button
+                                                            className="w-full bg-blue-600 hover:bg-blue-700"
+                                                            onClick={() => setSelectedTier(tier.tier)}
+                                                       >
+                                                            <Plus className="h-4 w-4 mr-2" />
+                                                            Start Investing
+                                                       </Button>
+                                                  </DialogTrigger>
+                                                  <DialogContent className="sm:max-w-md">
+                                                       <DialogHeader>
+                                                            <DialogTitle className="flex items-center space-x-2">
+                                                                 <div className={`p-2 ${tier.color} rounded-lg`}>
+                                                                      <IconComponent className="h-5 w-5 text-white" />
+                                                                 </div>
+                                                                 <span>Invest in Tier {tier.tier}</span>
+                                                            </DialogTitle>
+                                                       </DialogHeader>
+                                                       <div className="space-y-6">
+                                                            <div className="grid grid-cols-2 gap-4 text-center">
+                                                                 <div className="p-3 bg-blue-50 rounded-lg">
+                                                                      <p className="text-sm text-slate-600">Duration</p>
+                                                                      <p className="font-bold">{tier.duration}</p>
+                                                                 </div>
+                                                                 <div className="p-3 bg-green-50 rounded-lg">
+                                                                      <p className="text-sm text-slate-600">Expected ROI</p>
+                                                                      <p className="font-bold text-green-600">{tier.roi}</p>
+                                                                 </div>
+                                                            </div>
+
+                                                            <div className="space-y-4">
+                                                                 <div>
+                                                                      <Label htmlFor="amount">Investment Amount</Label>
+                                                                      <div className="relative">
+                                                                           <DollarSign className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                                                                           <Input
+                                                                                id="amount"
+                                                                                type="number"
+                                                                                placeholder={`Min: ${formatCurrency(tier.minInvestment)}`}
+                                                                                value={investmentAmount}
+                                                                                onChange={(e) => setInvestmentAmount(e.target.value)}
+                                                                                className="pl-9"
+                                                                                min={tier.minInvestment}
+                                                                                max={tier.maxInvestment}
+                                                                           />
+                                                                      </div>
+                                                                      <p className="text-xs text-slate-600 mt-1">
+                                                                           Range: {formatCurrency(tier.minInvestment)} - {formatCurrency(tier.maxInvestment)}
+                                                                      </p>
+                                                                 </div>
+
+                                                                 {investmentAmount && !isNaN(parseFloat(investmentAmount)) && (
+                                                                      <div className="p-4 bg-slate-50 rounded-lg">
+                                                                           <h4 className="font-medium text-slate-900 mb-2">Investment Summary</h4>
+                                                                           <div className="space-y-2 text-sm">
+                                                                                <div className="flex justify-between">
+                                                                                     <span>Investment Amount:</span>
+                                                                                     <span>{formatCurrency(parseFloat(investmentAmount))}</span>
+                                                                                </div>
+                                                                                <div className="flex justify-between">
+                                                                                     <span>Expected ROI ({tier.roi}):</span>
+                                                                                     <span className="text-green-600">
+                                                                                          +{formatCurrency(calculateReturns(parseFloat(investmentAmount), tier.roiPercentage).roi)}
+                                                                                     </span>
+                                                                                </div>
+                                                                                <div className="flex justify-between font-medium border-t pt-2">
+                                                                                     <span>Total Return:</span>
+                                                                                     <span className="text-green-600">
+                                                                                          {formatCurrency(calculateReturns(parseFloat(investmentAmount), tier.roiPercentage).total)}
+                                                                                     </span>
+                                                                                </div>
+                                                                           </div>
+                                                                      </div>
+                                                                 )}
+
+                                                                 <Alert>
+                                                                      <AlertCircle className="h-4 w-4" />
+                                                                      <AlertDescription>
+                                                                           Your investment will be locked for {tier.duration}. Returns are calculated and paid at maturity.
+                                                                      </AlertDescription>
+                                                                 </Alert>
+
+                                                                 <div className="flex space-x-3">
+                                                                      <Button
+                                                                           variant="outline"
+                                                                           className="flex-1"
+                                                                           onClick={() => {
+                                                                                setInvestmentAmount("");
+                                                                                setSelectedTier(null);
+                                                                           }}
+                                                                      >
+                                                                           Cancel
+                                                                      </Button>
+                                                                      <Button
+                                                                           className="flex-1 bg-blue-600 hover:bg-blue-700"
+                                                                           onClick={() => handleInvestment(tier)}
+                                                                           disabled={isInvesting || !investmentAmount || isNaN(parseFloat(investmentAmount))}
+                                                                      >
+                                                                           {isInvesting ? (
+                                                                                <>
+                                                                                     <Clock className="h-4 w-4 mr-2 animate-spin" />
+                                                                                     Processing...
+                                                                                </>
+                                                                           ) : (
+                                                                                <>
+                                                                                     <CheckCircle className="h-4 w-4 mr-2" />
+                                                                                     Confirm Investment
+                                                                                </>
+                                                                           )}
+                                                                      </Button>
+                                                                 </div>
+                                                            </div>
+                                                       </div>
+                                                  </DialogContent>
+                                             </Dialog>
                                         </CardContent>
                                    </Card>
                               );
                          })}
                     </div>
 
-                    {/* Tier Comparison Table */}
+                    {/* Additional Information */}
                     <Card>
                          <CardHeader>
-                              <CardTitle>Tier Comparison Overview</CardTitle>
-                              <p className="text-sm text-slate-600">Compare all investment tiers side by side</p>
+                              <CardTitle>Investment Information</CardTitle>
                          </CardHeader>
                          <CardContent>
-                              <div className="overflow-x-auto">
-                                   <table className="w-full text-sm">
-                                        <thead>
-                                             <tr className="border-b border-slate-200">
-                                                  <th className="text-left py-3 px-4 font-medium text-slate-700">Tier</th>
-                                                  <th className="text-left py-3 px-4 font-medium text-slate-700">Level</th>
-                                                  <th className="text-left py-3 px-4 font-medium text-slate-700">Investment Range</th>
-                                                  <th className="text-left py-3 px-4 font-medium text-slate-700">Duration</th>
-                                                  <th className="text-left py-3 px-4 font-medium text-slate-700">ROI</th>
-                                                  <th className="text-left py-3 px-4 font-medium text-slate-700">Min Return</th>
-                                                  <th className="text-left py-3 px-4 font-medium text-slate-700">Action</th>
-                                             </tr>
-                                        </thead>
-                                        <tbody>
-                                             {investmentTiers.map((tier) => (
-                                                  <tr key={tier.tier} className="border-b border-slate-100 hover:bg-slate-50">
-                                                       <td className="py-3 px-4">
-                                                            <Badge variant="outline" className="text-xs">
-                                                                 Tier {tier.tier}
-                                                            </Badge>
-                                                       </td>
-                                                       <td className="py-3 px-4">
-                                                            <span className="text-sm font-medium">{tier.level}</span>
-                                                       </td>
-                                                       <td className="py-3 px-4 text-sm">{tier.range}</td>
-                                                       <td className="py-3 px-4 text-sm">{tier.duration}</td>
-                                                       <td className="py-3 px-4">
-                                                            <span className="text-sm font-bold text-green-600">{tier.roi}</span>
-                                                       </td>
-                                                       <td className="py-3 px-4 text-sm font-medium">
-                                                            ${calculateProjectedReturn(tier.minInvestment, tier.roi).toLocaleString()}
-                                                       </td>
-                                                       <td className="py-3 px-4">
-                                                            <Button size="sm" variant="outline" className="text-xs">
-                                                                 Select
-                                                            </Button>
-                                                       </td>
-                                                  </tr>
-                                             ))}
-                                        </tbody>
-                                   </table>
-                              </div>
-                         </CardContent>
-                    </Card>
-
-                    {/* Investment Calculator */}
-                    <Card>
-                         <CardHeader>
-                              <CardTitle className="flex items-center space-x-2">
-                                   <DollarSign className="h-5 w-5 text-blue-600" />
-                                   <span>Investment Calculator</span>
-                              </CardTitle>
-                              <p className="text-sm text-slate-600">Calculate your potential returns across different tiers</p>
-                         </CardHeader>
-                         <CardContent>
-                              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                   <div className="space-y-4">
-                                        <h4 className="font-medium text-slate-900">Sample Calculations</h4>
+                              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                   <div>
+                                        <h4 className="font-medium text-slate-900 mb-4">Investment Examples</h4>
                                         <div className="space-y-3">
                                              <div className="p-3 border border-slate-200 rounded-lg">
                                                   <p className="text-sm font-medium">$10,000 Investment</p>

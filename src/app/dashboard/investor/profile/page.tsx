@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -9,115 +9,98 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   User,
   Mail,
   Phone,
   MapPin,
-  Calendar,
   Shield,
   Key,
-  Bell,
-  Settings,
-  Eye,
-  EyeOff,
-  Save,
+  Camera,
   Edit,
+  Save,
+  X,
   Check,
-  AlertTriangle,
+  AlertCircle,
+  Bell,
   Globe,
-  Smartphone,
   CreditCard,
-  Download
+  FileText,
+  Settings
 } from "lucide-react";
-import {
-  currentInvestor,
-  formatCurrency,
-  formatDate
-} from "@/lib/mock-data";
+import { currentInvestor } from "@/lib/mock-data";
 
 export default function ProfileSettingsPage() {
   const [isEditing, setIsEditing] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  
-  const [profileForm, setProfileForm] = useState({
-    fullName: currentInvestor.fullName,
+  const [editedProfile, setEditedProfile] = useState({
+    firstName: currentInvestor.firstName,
+    lastName: currentInvestor.lastName,
     email: currentInvestor.email,
     phone: currentInvestor.phone,
     address: currentInvestor.address,
-    origin: currentInvestor.origin,
-    bio: "Experienced investor focused on sustainable growth and long-term portfolio development.",
-    timezone: "America/New_York",
-    language: "English",
-    currency: "USD"
+    origin: currentInvestor.origin
   });
-
-  const [securityForm, setSecurityForm] = useState({
+  
+  const [passwordData, setPasswordData] = useState({
     currentPassword: "",
     newPassword: "",
-    confirmPassword: "",
-    twoFactorEnabled: true,
-    emailNotifications: true,
-    smsNotifications: false,
-    loginAlerts: true
+    confirmPassword: ""
   });
 
-  const [notificationSettings, setNotificationSettings] = useState({
-    investmentUpdates: true,
-    performanceReports: true,
-    withdrawalAlerts: true,
-    marketNews: false,
-    promotionalEmails: false,
-    weeklyDigest: true,
-    monthlyStatements: true,
-    portfolioAlerts: true
+  const [notifications, setNotifications] = useState({
+    emailInvestmentUpdates: true,
+    emailWithdrawalAlerts: true,
+    emailMarketingCommunications: false,
+    smsWithdrawalAlerts: true,
+    smsSecurityAlerts: true,
+    pushNotifications: true
   });
 
-  const handleSaveProfile = async () => {
-    setIsSaving(true);
-    
-    // Simulate API call
-    setTimeout(() => {
-      setIsSaving(false);
-      setIsEditing(false);
-      alert("Profile updated successfully!");
-    }, 2000);
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
   };
 
-  const handleChangePassword = async () => {
-    if (securityForm.newPassword !== securityForm.confirmPassword) {
-      alert("Passwords don't match!");
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', { 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+  };
+
+  const handleSaveProfile = () => {
+    // Mock save - would integrate with backend
+    alert("Profile updated successfully!");
+    setIsEditing(false);
+  };
+
+  const handleCancelEdit = () => {
+    setEditedProfile({
+      firstName: currentInvestor.firstName,
+      lastName: currentInvestor.lastName,
+      email: currentInvestor.email,
+      phone: currentInvestor.phone,
+      address: currentInvestor.address,
+      origin: currentInvestor.origin
+    });
+    setIsEditing(false);
+  };
+
+  const handlePasswordChange = () => {
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      alert("New passwords don't match!");
       return;
     }
-    
-    setIsSaving(true);
-    
-    // Simulate API call
-    setTimeout(() => {
-      setIsSaving(false);
-      setSecurityForm({
-        ...securityForm,
-        currentPassword: "",
-        newPassword: "",
-        confirmPassword: ""
-      });
-      alert("Password changed successfully!");
-    }, 2000);
+    alert("Password changed successfully!");
+    setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
   };
 
-  const handleNotificationUpdate = (key: string, value: boolean) => {
-    setNotificationSettings({
-      ...notificationSettings,
+  const handleNotificationChange = (key: string, value: boolean) => {
+    setNotifications(prev => ({
+      ...prev,
       [key]: value
-    });
-    // Auto-save notification preferences
-    setTimeout(() => {
-      console.log("Notification preferences saved");
-    }, 500);
+    }));
   };
 
   return (
@@ -127,72 +110,46 @@ export default function ProfileSettingsPage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-3xl font-bold text-slate-900">Profile Settings</h1>
-            <p className="text-slate-600 mt-1">Manage your account details and preferences</p>
+            <p className="text-slate-600 mt-1">Manage your account information and preferences</p>
           </div>
-          <div className="flex items-center space-x-3 mt-4 sm:mt-0">
-            {isEditing ? (
-              <>
-                <Button 
-                  variant="outline" 
-                  onClick={() => setIsEditing(false)}
-                  disabled={isSaving}
-                >
-                  Cancel
-                </Button>
-                <Button 
-                  onClick={handleSaveProfile}
-                  className="bg-blue-600 hover:bg-blue-700"
-                  disabled={isSaving}
-                >
-                  {isSaving ? (
-                    <>
-                      <Save className="h-4 w-4 mr-2 animate-spin" />
-                      Saving...
-                    </>
-                  ) : (
-                    <>
-                      <Save className="h-4 w-4 mr-2" />
-                      Save Changes
-                    </>
-                  )}
-                </Button>
-              </>
-            ) : (
-              <Button 
-                onClick={() => setIsEditing(true)}
-                className="bg-blue-600 hover:bg-blue-700"
-              >
-                <Edit className="h-4 w-4 mr-2" />
-                Edit Profile
-              </Button>
-            )}
-          </div>
+          <Badge className="bg-green-100 text-green-800 mt-4 sm:mt-0">
+            <Check className="h-4 w-4 mr-1" />
+            Verified Account
+          </Badge>
         </div>
 
-        {/* Profile Overview Card */}
-        <Card>
+        {/* Profile Overview */}
+        <Card className="border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100">
           <CardContent className="p-6">
             <div className="flex items-center space-x-6">
-              <div className="w-20 h-20 bg-gradient-to-br from-blue-600 to-blue-700 rounded-full flex items-center justify-center">
-                <User className="h-10 w-10 text-white" />
+              <div className="relative">
+                <div className="w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center">
+                  <User className="h-10 w-10 text-white" />
+                </div>
+                <Button size="sm" className="absolute -bottom-2 -right-2 w-8 h-8 rounded-full p-0">
+                  <Camera className="h-4 w-4" />
+                </Button>
               </div>
               <div className="flex-1">
-                <h2 className="text-2xl font-bold text-slate-900">{currentInvestor.fullName}</h2>
-                <p className="text-slate-600">{currentInvestor.email}</p>
-                <div className="flex items-center space-x-4 mt-2">
-                  <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-                    <Check className="h-3 w-3 mr-1" />
-                    Active Investor
-                  </Badge>
-                  <span className="text-sm text-slate-600">
-                    Member since {formatDate(currentInvestor.joinDate)}
-                  </span>
+                <h2 className="text-2xl font-bold text-slate-900">
+                  {currentInvestor.firstName} {currentInvestor.lastName}
+                </h2>
+                <p className="text-slate-600 mb-2">{currentInvestor.email}</p>
+                <div className="flex items-center space-x-4 text-sm text-slate-600">
+                  <div className="flex items-center space-x-1">
+                    <MapPin className="h-4 w-4" />
+                    <span>{currentInvestor.origin}</span>
+                  </div>
+                  <div className="flex items-center space-x-1">
+                    <Calendar className="h-4 w-4" />
+                    <span>Member since {formatDate(currentInvestor.joinDate)}</span>
+                  </div>
                 </div>
               </div>
               <div className="text-right">
                 <p className="text-sm text-slate-600">Portfolio Value</p>
-                <p className="text-2xl font-bold text-slate-900">{formatCurrency(currentInvestor.currentPortfolioValue)}</p>
-                <p className="text-sm text-emerald-600">+{formatCurrency(currentInvestor.totalROI)} ROI</p>
+                <p className="text-2xl font-bold text-green-600">{formatCurrency(currentInvestor.currentBalance)}</p>
+                <p className="text-sm text-slate-600">{currentInvestor.status === 'active' ? 'Active' : 'Inactive'} Status</p>
               </div>
             </div>
           </CardContent>
@@ -200,278 +157,254 @@ export default function ProfileSettingsPage() {
 
         {/* Settings Tabs */}
         <Tabs defaultValue="personal" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4 lg:w-[800px]">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="personal">Personal Info</TabsTrigger>
             <TabsTrigger value="security">Security</TabsTrigger>
             <TabsTrigger value="notifications">Notifications</TabsTrigger>
             <TabsTrigger value="preferences">Preferences</TabsTrigger>
+            <TabsTrigger value="documents">Documents</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="personal">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <Card>
-                <CardHeader>
+          {/* Personal Information Tab */}
+          <TabsContent value="personal" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
                   <CardTitle className="flex items-center space-x-2">
                     <User className="h-5 w-5" />
                     <span>Personal Information</span>
                   </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="grid grid-cols-1 gap-4">
-                    <div>
-                      <Label htmlFor="fullName">Full Name</Label>
-                      <Input
-                        id="fullName"
-                        value={profileForm.fullName}
-                        onChange={(e) => setProfileForm({...profileForm, fullName: e.target.value})}
-                        disabled={!isEditing}
-                        className={!isEditing ? "bg-slate-50" : ""}
-                      />
-                    </div>
-                    
-                    <div>
-                      <Label htmlFor="email">Email Address</Label>
-                      <div className="relative">
-                        <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                        <Input
-                          id="email"
-                          type="email"
-                          value={profileForm.email}
-                          onChange={(e) => setProfileForm({...profileForm, email: e.target.value})}
-                          disabled={!isEditing}
-                          className={`pl-9 ${!isEditing ? "bg-slate-50" : ""}`}
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <Label htmlFor="phone">Phone Number</Label>
-                      <div className="relative">
-                        <Phone className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                        <Input
-                          id="phone"
-                          value={profileForm.phone}
-                          onChange={(e) => setProfileForm({...profileForm, phone: e.target.value})}
-                          disabled={!isEditing}
-                          className={`pl-9 ${!isEditing ? "bg-slate-50" : ""}`}
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <Label htmlFor="origin">Location</Label>
-                      <div className="relative">
-                        <MapPin className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                        <Input
-                          id="origin"
-                          value={profileForm.origin}
-                          onChange={(e) => setProfileForm({...profileForm, origin: e.target.value})}
-                          disabled={!isEditing}
-                          className={`pl-9 ${!isEditing ? "bg-slate-50" : ""}`}
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <Label htmlFor="address">Full Address</Label>
-                      <Textarea
-                        id="address"
-                        value={profileForm.address}
-                        onChange={(e) => setProfileForm({...profileForm, address: e.target.value})}
-                        disabled={!isEditing}
-                        className={!isEditing ? "bg-slate-50" : ""}
-                        rows={3}
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="bio">Bio</Label>
-                      <Textarea
-                        id="bio"
-                        value={profileForm.bio}
-                        onChange={(e) => setProfileForm({...profileForm, bio: e.target.value})}
-                        disabled={!isEditing}
-                        className={!isEditing ? "bg-slate-50" : ""}
-                        rows={4}
-                        placeholder="Tell us about yourself..."
-                      />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Account Statistics</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="text-center p-4 bg-blue-50 rounded-lg">
-                      <p className="text-2xl font-bold text-blue-600">{currentInvestor.activeInvestments}</p>
-                      <p className="text-sm text-slate-600">Active Investments</p>
-                    </div>
-                    <div className="text-center p-4 bg-green-50 rounded-lg">
-                      <p className="text-2xl font-bold text-green-600">{currentInvestor.completedInvestments}</p>
-                      <p className="text-sm text-slate-600">Completed</p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-4">
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">Total Invested</span>
-                      <span className="font-medium">{formatCurrency(currentInvestor.totalInvested)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">Current Value</span>
-                      <span className="font-medium">{formatCurrency(currentInvestor.currentPortfolioValue)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">Total ROI</span>
-                      <span className="font-medium text-green-600">{formatCurrency(currentInvestor.totalROI)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">Success Rate</span>
-                      <span className="font-medium">100%</span>
-                    </div>
-                  </div>
-
-                  <Alert>
-                    <Shield className="h-4 w-4" />
-                    <AlertDescription>
-                      Your account is verified and secured with two-factor authentication.
-                    </AlertDescription>
-                  </Alert>
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="security">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
-                    <Key className="h-5 w-5" />
-                    <span>Change Password</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <Label htmlFor="currentPassword">Current Password</Label>
-                    <div className="relative">
-                      <Key className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                      <Input
-                        id="currentPassword"
-                        type={showPassword ? "text" : "password"}
-                        value={securityForm.currentPassword}
-                        onChange={(e) => setSecurityForm({...securityForm, currentPassword: e.target.value})}
-                        className="pl-9 pr-9"
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="absolute right-0 top-0 h-full"
-                        onClick={() => setShowPassword(!showPassword)}
-                      >
-                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {!isEditing ? (
+                    <Button variant="outline" onClick={() => setIsEditing(true)}>
+                      <Edit className="h-4 w-4 mr-2" />
+                      Edit Profile
+                    </Button>
+                  ) : (
+                    <div className="flex space-x-2">
+                      <Button onClick={handleSaveProfile} size="sm">
+                        <Save className="h-4 w-4 mr-2" />
+                        Save
+                      </Button>
+                      <Button variant="outline" onClick={handleCancelEdit} size="sm">
+                        <X className="h-4 w-4 mr-2" />
+                        Cancel
                       </Button>
                     </div>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="newPassword">New Password</Label>
+                  )}
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="firstName">First Name</Label>
                     <Input
-                      id="newPassword"
-                      type="password"
-                      value={securityForm.newPassword}
-                      onChange={(e) => setSecurityForm({...securityForm, newPassword: e.target.value})}
+                      id="firstName"
+                      value={editedProfile.firstName}
+                      onChange={(e) => setEditedProfile(prev => ({ ...prev, firstName: e.target.value }))}
+                      disabled={!isEditing}
                     />
                   </div>
-
-                  <div>
-                    <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                  <div className="space-y-2">
+                    <Label htmlFor="lastName">Last Name</Label>
                     <Input
-                      id="confirmPassword"
-                      type="password"
-                      value={securityForm.confirmPassword}
-                      onChange={(e) => setSecurityForm({...securityForm, confirmPassword: e.target.value})}
+                      id="lastName"
+                      value={editedProfile.lastName}
+                      onChange={(e) => setEditedProfile(prev => ({ ...prev, lastName: e.target.value }))}
+                      disabled={!isEditing}
                     />
                   </div>
+                </div>
 
-                  <Button onClick={handleChangePassword} className="w-full" disabled={isSaving}>
-                    {isSaving ? "Updating..." : "Update Password"}
-                  </Button>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
-                    <Shield className="h-5 w-5" />
-                    <span>Security Settings</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="font-medium">Two-Factor Authentication</p>
-                      <p className="text-sm text-slate-600">Add an extra layer of security</p>
-                    </div>
-                    <Switch
-                      checked={securityForm.twoFactorEnabled}
-                      onCheckedChange={(value) => setSecurityForm({...securityForm, twoFactorEnabled: value})}
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email Address</Label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                    <Input
+                      id="email"
+                      type="email"
+                      value={editedProfile.email}
+                      onChange={(e) => setEditedProfile(prev => ({ ...prev, email: e.target.value }))}
+                      disabled={!isEditing}
+                      className="pl-10"
                     />
                   </div>
+                </div>
 
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="font-medium">Login Alerts</p>
-                      <p className="text-sm text-slate-600">Get notified of new login attempts</p>
-                    </div>
-                    <Switch
-                      checked={securityForm.loginAlerts}
-                      onCheckedChange={(value) => setSecurityForm({...securityForm, loginAlerts: value})}
+                <div className="space-y-2">
+                  <Label htmlFor="phone">Phone Number</Label>
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                    <Input
+                      id="phone"
+                      value={editedProfile.phone}
+                      onChange={(e) => setEditedProfile(prev => ({ ...prev, phone: e.target.value }))}
+                      disabled={!isEditing}
+                      className="pl-10"
                     />
                   </div>
+                </div>
 
-                  <div className="space-y-4">
-                    <h4 className="font-medium text-slate-900">Recent Login Activity</h4>
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                        <div className="flex items-center space-x-3">
-                          <div className="p-2 bg-green-50 rounded-lg">
-                            <Smartphone className="h-4 w-4 text-green-600" />
-                          </div>
-                          <div>
-                            <p className="font-medium text-slate-900">Current Session</p>
-                            <p className="text-sm text-slate-600">Chrome on MacOS • New York</p>
-                          </div>
-                        </div>
-                        <Badge variant="outline" className="bg-green-50 text-green-700">
-                          Active
-                        </Badge>
-                      </div>
-                      <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                        <div className="flex items-center space-x-3">
-                          <div className="p-2 bg-blue-50 rounded-lg">
-                            <Globe className="h-4 w-4 text-blue-600" />
-                          </div>
-                          <div>
-                            <p className="font-medium text-slate-900">Web Login</p>
-                            <p className="text-sm text-slate-600">Safari on iPhone • 2 hours ago</p>
-                          </div>
-                        </div>
-                        <span className="text-sm text-slate-600">Logged out</span>
-                      </div>
-                    </div>
+                <div className="space-y-2">
+                  <Label htmlFor="address">Address</Label>
+                  <div className="relative">
+                    <MapPin className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                    <Textarea
+                      id="address"
+                      value={editedProfile.address}
+                      onChange={(e) => setEditedProfile(prev => ({ ...prev, address: e.target.value }))}
+                      disabled={!isEditing}
+                      className="pl-10"
+                      rows={2}
+                    />
                   </div>
-                </CardContent>
-              </Card>
-            </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="origin">Country/Origin</Label>
+                  <div className="relative">
+                    <Globe className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                    <Input
+                      id="origin"
+                      value={editedProfile.origin}
+                      onChange={(e) => setEditedProfile(prev => ({ ...prev, origin: e.target.value }))}
+                      disabled={!isEditing}
+                      className="pl-10"
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Account Statistics */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Account Statistics</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-blue-600">{formatCurrency(currentInvestor.totalInvested)}</p>
+                    <p className="text-sm text-slate-600">Total Invested</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-green-600">{formatCurrency(currentInvestor.totalROI)}</p>
+                    <p className="text-sm text-slate-600">Total ROI Earned</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-purple-600">
+                      {Math.round(((currentInvestor.totalROI / currentInvestor.totalInvested) * 100) * 10) / 10}%
+                    </p>
+                    <p className="text-sm text-slate-600">Overall ROI Rate</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
-          <TabsContent value="notifications">
+          {/* Security Tab */}
+          <TabsContent value="security" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Shield className="h-5 w-5" />
+                  <span>Security Settings</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <Alert>
+                  <Shield className="h-4 w-4" />
+                  <AlertDescription>
+                    Your account is secured with multi-factor authentication and encrypted data storage.
+                  </AlertDescription>
+                </Alert>
+
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg border border-green-200">
+                    <div className="flex items-center space-x-3">
+                      <Check className="h-5 w-5 text-green-600" />
+                      <div>
+                        <p className="font-medium">Email Verification</p>
+                        <p className="text-sm text-slate-600">Your email is verified and secure</p>
+                      </div>
+                    </div>
+                    <Badge className="bg-green-100 text-green-800">Verified</Badge>
+                  </div>
+
+                  <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg border border-green-200">
+                    <div className="flex items-center space-x-3">
+                      <Check className="h-5 w-5 text-green-600" />
+                      <div>
+                        <p className="font-medium">Phone Verification</p>
+                        <p className="text-sm text-slate-600">SMS alerts enabled for security</p>
+                      </div>
+                    </div>
+                    <Badge className="bg-green-100 text-green-800">Active</Badge>
+                  </div>
+
+                  <div className="flex items-center justify-between p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                    <div className="flex items-center space-x-3">
+                      <AlertCircle className="h-5 w-5 text-yellow-600" />
+                      <div>
+                        <p className="font-medium">Two-Factor Authentication</p>
+                        <p className="text-sm text-slate-600">Add extra security to your account</p>
+                      </div>
+                    </div>
+                    <Button variant="outline" size="sm">
+                      Enable 2FA
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Change Password */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Key className="h-5 w-5" />
+                  <span>Change Password</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="currentPassword">Current Password</Label>
+                  <Input
+                    id="currentPassword"
+                    type="password"
+                    value={passwordData.currentPassword}
+                    onChange={(e) => setPasswordData(prev => ({ ...prev, currentPassword: e.target.value }))}
+                    placeholder="Enter current password"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="newPassword">New Password</Label>
+                  <Input
+                    id="newPassword"
+                    type="password"
+                    value={passwordData.newPassword}
+                    onChange={(e) => setPasswordData(prev => ({ ...prev, newPassword: e.target.value }))}
+                    placeholder="Enter new password"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="confirmPassword">Confirm New Password</Label>
+                  <Input
+                    id="confirmPassword"
+                    type="password"
+                    value={passwordData.confirmPassword}
+                    onChange={(e) => setPasswordData(prev => ({ ...prev, confirmPassword: e.target.value }))}
+                    placeholder="Confirm new password"
+                  />
+                </div>
+                <Button onClick={handlePasswordChange} className="w-full">
+                  Update Password
+                </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Notifications Tab */}
+          <TabsContent value="notifications" className="space-y-6">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center space-x-2">
@@ -480,206 +413,197 @@ export default function ProfileSettingsPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="space-y-6">
-                    <h4 className="font-semibold text-slate-900">Investment Notifications</h4>
-                    
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium">Investment Updates</p>
-                        <p className="text-sm text-slate-600">New investments and status changes</p>
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="font-medium mb-4">Email Notifications</h3>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-medium">Investment Updates</p>
+                          <p className="text-sm text-slate-600">ROI updates, maturity alerts, and performance reports</p>
+                        </div>
+                        <Button
+                          variant={notifications.emailInvestmentUpdates ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => handleNotificationChange('emailInvestmentUpdates', !notifications.emailInvestmentUpdates)}
+                        >
+                          {notifications.emailInvestmentUpdates ? 'On' : 'Off'}
+                        </Button>
                       </div>
-                      <Switch
-                        checked={notificationSettings.investmentUpdates}
-                        onCheckedChange={(value) => handleNotificationUpdate('investmentUpdates', value)}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium">Performance Reports</p>
-                        <p className="text-sm text-slate-600">Monthly portfolio performance</p>
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-medium">Withdrawal Alerts</p>
+                          <p className="text-sm text-slate-600">Status updates on withdrawal requests</p>
+                        </div>
+                        <Button
+                          variant={notifications.emailWithdrawalAlerts ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => handleNotificationChange('emailWithdrawalAlerts', !notifications.emailWithdrawalAlerts)}
+                        >
+                          {notifications.emailWithdrawalAlerts ? 'On' : 'Off'}
+                        </Button>
                       </div>
-                      <Switch
-                        checked={notificationSettings.performanceReports}
-                        onCheckedChange={(value) => handleNotificationUpdate('performanceReports', value)}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium">Withdrawal Alerts</p>
-                        <p className="text-sm text-slate-600">Withdrawal request updates</p>
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-medium">Marketing Communications</p>
+                          <p className="text-sm text-slate-600">New investment opportunities and platform updates</p>
+                        </div>
+                        <Button
+                          variant={notifications.emailMarketingCommunications ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => handleNotificationChange('emailMarketingCommunications', !notifications.emailMarketingCommunications)}
+                        >
+                          {notifications.emailMarketingCommunications ? 'On' : 'Off'}
+                        </Button>
                       </div>
-                      <Switch
-                        checked={notificationSettings.withdrawalAlerts}
-                        onCheckedChange={(value) => handleNotificationUpdate('withdrawalAlerts', value)}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium">Portfolio Alerts</p>
-                        <p className="text-sm text-slate-600">Important portfolio changes</p>
-                      </div>
-                      <Switch
-                        checked={notificationSettings.portfolioAlerts}
-                        onCheckedChange={(value) => handleNotificationUpdate('portfolioAlerts', value)}
-                      />
                     </div>
                   </div>
 
-                  <div className="space-y-6">
-                    <h4 className="font-semibold text-slate-900">Marketing & Updates</h4>
-                    
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium">Market News</p>
-                        <p className="text-sm text-slate-600">Investment market updates</p>
+                  <div>
+                    <h3 className="font-medium mb-4">SMS Notifications</h3>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-medium">Withdrawal Alerts</p>
+                          <p className="text-sm text-slate-600">Instant SMS for withdrawal status changes</p>
+                        </div>
+                        <Button
+                          variant={notifications.smsWithdrawalAlerts ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => handleNotificationChange('smsWithdrawalAlerts', !notifications.smsWithdrawalAlerts)}
+                        >
+                          {notifications.smsWithdrawalAlerts ? 'On' : 'Off'}
+                        </Button>
                       </div>
-                      <Switch
-                        checked={notificationSettings.marketNews}
-                        onCheckedChange={(value) => handleNotificationUpdate('marketNews', value)}
-                      />
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-medium">Security Alerts</p>
+                          <p className="text-sm text-slate-600">Login attempts and security notifications</p>
+                        </div>
+                        <Button
+                          variant={notifications.smsSecurityAlerts ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => handleNotificationChange('smsSecurityAlerts', !notifications.smsSecurityAlerts)}
+                        >
+                          {notifications.smsSecurityAlerts ? 'On' : 'Off'}
+                        </Button>
+                      </div>
                     </div>
+                  </div>
 
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium">Promotional Emails</p>
-                        <p className="text-sm text-slate-600">Special offers and promotions</p>
+                  <div>
+                    <h3 className="font-medium mb-4">Push Notifications</h3>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-medium">Browser Notifications</p>
+                          <p className="text-sm text-slate-600">Real-time alerts in your web browser</p>
+                        </div>
+                        <Button
+                          variant={notifications.pushNotifications ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => handleNotificationChange('pushNotifications', !notifications.pushNotifications)}
+                        >
+                          {notifications.pushNotifications ? 'On' : 'Off'}
+                        </Button>
                       </div>
-                      <Switch
-                        checked={notificationSettings.promotionalEmails}
-                        onCheckedChange={(value) => handleNotificationUpdate('promotionalEmails', value)}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium">Weekly Digest</p>
-                        <p className="text-sm text-slate-600">Weekly summary of activities</p>
-                      </div>
-                      <Switch
-                        checked={notificationSettings.weeklyDigest}
-                        onCheckedChange={(value) => handleNotificationUpdate('weeklyDigest', value)}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium">Monthly Statements</p>
-                        <p className="text-sm text-slate-600">Automated monthly reports</p>
-                      </div>
-                      <Switch
-                        checked={notificationSettings.monthlyStatements}
-                        onCheckedChange={(value) => handleNotificationUpdate('monthlyStatements', value)}
-                      />
                     </div>
                   </div>
                 </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
+          {/* Preferences Tab */}
+          <TabsContent value="preferences" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Settings className="h-5 w-5" />
+                  <span>Platform Preferences</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <Label>Currency Display</Label>
+                    <select className="w-full p-2 border border-slate-300 rounded-md">
+                      <option value="USD">USD ($)</option>
+                      <option value="EUR">EUR (€)</option>
+                      <option value="GBP">GBP (£)</option>
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Date Format</Label>
+                    <select className="w-full p-2 border border-slate-300 rounded-md">
+                      <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                      <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                      <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Time Zone</Label>
+                    <select className="w-full p-2 border border-slate-300 rounded-md">
+                      <option value="EST">Eastern Time (EST)</option>
+                      <option value="CST">Central Time (CST)</option>
+                      <option value="PST">Pacific Time (PST)</option>
+                      <option value="UTC">UTC</option>
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Dashboard Theme</Label>
+                    <select className="w-full p-2 border border-slate-300 rounded-md">
+                      <option value="light">Light Mode</option>
+                      <option value="dark">Dark Mode</option>
+                      <option value="auto">Auto (System)</option>
+                    </select>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Documents Tab */}
+          <TabsContent value="documents" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <FileText className="h-5 w-5" />
+                  <span>Identity Documents</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="p-4 border-2 border-dashed border-slate-300 rounded-lg text-center">
+                    <FileText className="h-12 w-12 text-slate-400 mx-auto mb-2" />
+                    <p className="font-medium">ID Card (Front)</p>
+                    <p className="text-sm text-slate-600 mb-3">Upload front side of your ID</p>
+                    <Button variant="outline" size="sm">
+                      <Camera className="h-4 w-4 mr-2" />
+                      Upload
+                    </Button>
+                  </div>
+                  <div className="p-4 border-2 border-dashed border-slate-300 rounded-lg text-center">
+                    <FileText className="h-12 w-12 text-slate-400 mx-auto mb-2" />
+                    <p className="font-medium">ID Card (Back)</p>
+                    <p className="text-sm text-slate-600 mb-3">Upload back side of your ID</p>
+                    <Button variant="outline" size="sm">
+                      <Camera className="h-4 w-4 mr-2" />
+                      Upload
+                    </Button>
+                  </div>
+                </div>
                 <Alert>
-                  <Bell className="h-4 w-4" />
+                  <AlertCircle className="h-4 w-4" />
                   <AlertDescription>
-                    Notification preferences are saved automatically. You can change them anytime.
+                    Identity verification is required for withdrawals above $10,000. All documents are encrypted and stored securely.
                   </AlertDescription>
                 </Alert>
               </CardContent>
             </Card>
           </TabsContent>
-
-          <TabsContent value="preferences">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
-                    <Settings className="h-5 w-5" />
-                    <span>General Preferences</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div>
-                    <Label htmlFor="language">Language</Label>
-                    <Select value={profileForm.language} onValueChange={(value) => setProfileForm({...profileForm, language: value})}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="English">English</SelectItem>
-                        <SelectItem value="Spanish">Spanish</SelectItem>
-                        <SelectItem value="French">French</SelectItem>
-                        <SelectItem value="German">German</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="timezone">Timezone</Label>
-                    <Select value={profileForm.timezone} onValueChange={(value) => setProfileForm({...profileForm, timezone: value})}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="America/New_York">Eastern Time (ET)</SelectItem>
-                        <SelectItem value="America/Chicago">Central Time (CT)</SelectItem>
-                        <SelectItem value="America/Denver">Mountain Time (MT)</SelectItem>
-                        <SelectItem value="America/Los_Angeles">Pacific Time (PT)</SelectItem>
-                        <SelectItem value="UTC">UTC</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="currency">Preferred Currency</Label>
-                    <Select value={profileForm.currency} onValueChange={(value) => setProfileForm({...profileForm, currency: value})}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="USD">USD - US Dollar</SelectItem>
-                        <SelectItem value="EUR">EUR - Euro</SelectItem>
-                        <SelectItem value="GBP">GBP - British Pound</SelectItem>
-                        <SelectItem value="CAD">CAD - Canadian Dollar</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Account Actions</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <Alert>
-                    <AlertTriangle className="h-4 w-4" />
-                    <AlertDescription>
-                      These actions are permanent and cannot be undone. Please proceed with caution.
-                    </AlertDescription>
-                  </Alert>
-
-                  <div className="space-y-4">
-                    <Button variant="outline" className="w-full justify-start">
-                      <Download className="h-4 w-4 mr-2" />
-                      Download My Data
-                    </Button>
-
-                    <Button variant="outline" className="w-full justify-start">
-                      <CreditCard className="h-4 w-4 mr-2" />
-                      Export Investment History
-                    </Button>
-
-                    <Button variant="outline" className="w-full justify-start text-red-600 border-red-200 hover:bg-red-50">
-                      <AlertTriangle className="h-4 w-4 mr-2" />
-                      Request Account Closure
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
         </Tabs>
       </div>
     </DashboardLayout>
   );
-} 
+}

@@ -1,4 +1,8 @@
+"use client";
+
+import { useState } from "react";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
+import { NewInvestmentFlow } from "@/components/investment/new-investment-flow";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,19 +22,19 @@ import {
   Download,
   Plus
 } from "lucide-react";
-
-const investmentTiers = [
-  { tier: 1, range: "$5K - $10K", duration: "30 Days", roi: "10%", minInvestment: 5000 },
-  { tier: 2, range: "$10K - $25K", duration: "60 Days", roi: "15%", minInvestment: 10000 },
-  { tier: 3, range: "$25K - $50K", duration: "90 Days", roi: "20%", minInvestment: 25000 },
-  { tier: 4, range: "$50K - $100K", duration: "150 Days", roi: "25%", minInvestment: 50000 },
-  { tier: 5, range: "$100K - $500K", duration: "210 Days", roi: "30%", minInvestment: 100000 },
-  { tier: 6, range: "$500K - $1M", duration: "300 Days", roi: "35%", minInvestment: 500000 },
-  { tier: 7, range: "$1M - $5M", duration: "365 Days", roi: "40%", minInvestment: 1000000 },
-  { tier: 8, range: "$5M - $10M", duration: "510 Days", roi: "45%", minInvestment: 5000000 },
-];
+import Link from "next/link";
+import {
+  investmentPlans,
+  currentInvestor,
+  getActiveInvestments,
+  formatCurrency,
+  formatDate
+} from "@/lib/mock-data";
 
 export default function InvestorDashboard() {
+  const [showInvestmentFlow, setShowInvestmentFlow] = useState(false);
+  const activeInvestments = getActiveInvestments();
+
   return (
     <DashboardLayout userRole="investor">
       <div className="space-y-8">
@@ -45,12 +49,20 @@ export default function InvestorDashboard() {
               <Download className="h-4 w-4" />
               <span>Export Statement</span>
             </Button>
-            <Button className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700">
-              <Plus className="h-4 w-4" />
-              <span>New Investment</span>
-            </Button>
+            <Link href="/dashboard/investor/invest">
+              <Button className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700">
+                <Plus className="h-4 w-4" />
+                <span>New Investment</span>
+              </Button>
+            </Link>
           </div>
         </div>
+
+        {/* Investment Flow Modal */}
+        <NewInvestmentFlow
+          isOpen={showInvestmentFlow}
+          onClose={() => setShowInvestmentFlow(false)}
+        />
 
         {/* Investment Overview Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -121,7 +133,7 @@ export default function InvestorDashboard() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {investmentTiers.slice(0, 4).map((tier) => (
+              {investmentPlans.slice(0, 4).map((tier) => (
                 <div key={tier.tier} className="p-4 border border-slate-200 rounded-lg hover:border-blue-300 hover:shadow-sm transition-all">
                   <div className="flex items-center justify-between mb-2">
                     <Badge variant="outline" className="text-xs font-medium">

@@ -2,63 +2,77 @@ import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   TrendingUp,
   TrendingDown,
   DollarSign,
   PieChart,
+  BarChart3,
   Target,
   ArrowUpRight,
   ArrowDownRight,
-  BarChart3,
-  Download,
   Calendar,
-  Activity
+  Download,
+  Activity,
+  Percent,
+  Clock
 } from "lucide-react";
-import {
-  performanceData,
-  investorInvestments,
-  currentInvestor,
-  getActiveInvestments,
-  formatCurrency,
-  formatDate,
-  investmentPlans
-} from "@/lib/mock-data";
+import { mockInvestments, investmentTiers, currentInvestor, calculateROI, mockTransactions } from "@/lib/mock-data";
 
 export default function PortfolioPerformancePage() {
-  const activeInvestments = getActiveInvestments();
-  
-  // Calculate portfolio metrics
-  const totalPortfolioValue = currentInvestor.currentPortfolioValue;
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', { 
+      year: 'numeric', 
+      month: 'short', 
+      day: 'numeric' 
+    });
+  };
+
+  // Performance calculations
   const totalInvested = currentInvestor.totalInvested;
-  const totalROI = currentInvestor.totalROI;
-  const roiPercentage = ((totalROI / totalInvested) * 100).toFixed(1);
+  const currentBalance = currentInvestor.currentBalance;
+  const totalROI = currentBalance - totalInvested;
+  const roiPercentage = ((totalROI / totalInvested) * 100);
   
-  // Calculate tier distribution
-  const tierDistribution = investmentPlans.map(plan => {
-    const tierInvestments = investorInvestments.filter(inv => inv.tier === plan.tier);
-    const totalTierAmount = tierInvestments.reduce((sum, inv) => sum + inv.amount, 0);
-    const percentage = totalInvested > 0 ? (totalTierAmount / totalInvested) * 100 : 0;
+  const activeInvestments = mockInvestments.filter(inv => inv.status === 'active');
+  const completedInvestments = mockInvestments.filter(inv => inv.status === 'completed');
+  
+  // Tier distribution
+  const tierDistribution = investmentTiers.map(tier => {
+    const tierInvestments = mockInvestments.filter(inv => inv.tier === tier.tier);
+    const totalAmount = tierInvestments.reduce((sum, inv) => sum + inv.amount, 0);
+    const percentage = totalInvested > 0 ? (totalAmount / totalInvested) * 100 : 0;
     
     return {
-      tier: plan.tier,
-      amount: totalTierAmount,
-      percentage: percentage.toFixed(1),
+      tier: tier.tier,
+      amount: totalAmount,
+      percentage,
       count: tierInvestments.length,
-      range: plan.range,
-      roi: plan.roi
+      roi: tier.roi
     };
   }).filter(tier => tier.amount > 0);
 
-  // Recent performance data
-  const recentPerformance = performanceData.slice(-6);
-  const performanceChange = recentPerformance.length > 1 
-    ? recentPerformance[recentPerformance.length - 1].portfolioValue - recentPerformance[recentPerformance.length - 2].portfolioValue
-    : 0;
-  const performanceChangePercent = recentPerformance.length > 1 
-    ? ((performanceChange / recentPerformance[recentPerformance.length - 2].portfolioValue) * 100).toFixed(1)
-    : 0;
+  // Monthly performance (mock data for chart simulation)
+  const monthlyPerformance = [
+    { month: 'Jan', invested: 35000, returns: 7000 },
+    { month: 'Feb', invested: 35000, returns: 7000 },
+    { month: 'Mar', invested: 35000, returns: 7000 },
+    { month: 'Apr', invested: 35000, returns: 7000 },
+    { month: 'May', invested: 35000, returns: 7000 },
+    { month: 'Jun', invested: 185000, returns: 7000 },
+    { month: 'Jul', invested: 185000, returns: 15000 },
+    { month: 'Aug', invested: 185000, returns: 22000 },
+    { month: 'Sep', invested: 260000, returns: 30000 },
+    { month: 'Oct', invested: 260000, returns: 40000 },
+    { month: 'Nov', invested: 285000, returns: 50000 },
+    { month: 'Dec', invested: 285000, returns: 57750 }
+  ];
 
   return (
     <DashboardLayout userRole="investor">
@@ -67,91 +81,64 @@ export default function PortfolioPerformancePage() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-3xl font-bold text-slate-900">Portfolio Performance</h1>
-            <p className="text-slate-600 mt-1">Track your investment performance and ROI analytics</p>
+            <p className="text-slate-600 mt-1">Track your investment returns and analytics</p>
           </div>
-          <div className="flex items-center space-x-3 mt-4 sm:mt-0">
-            <Button variant="outline" className="flex items-center space-x-2">
-              <Download className="h-4 w-4" />
-              <span>Export Report</span>
-            </Button>
-            <Button className="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700">
-              <BarChart3 className="h-4 w-4" />
-              <span>Analytics Dashboard</span>
-            </Button>
-          </div>
+          <Button variant="outline" className="flex items-center space-x-2 mt-4 sm:mt-0">
+            <Download className="h-4 w-4" />
+            <span>Export Report</span>
+          </Button>
         </div>
 
         {/* Performance Overview Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <Card className="border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100">
             <CardContent className="p-6">
-              <div className="flex items-center space-x-2">
-                <div className="p-2 bg-blue-50 rounded-lg">
-                  <DollarSign className="h-5 w-5 text-blue-600" />
-                </div>
+              <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Portfolio Value</p>
-                  <p className="text-2xl font-bold text-slate-900">{formatCurrency(totalPortfolioValue)}</p>
-                  <div className="flex items-center space-x-1 mt-1">
-                    {performanceChange >= 0 ? (
-                      <ArrowUpRight className="h-4 w-4 text-green-600" />
-                    ) : (
-                      <ArrowDownRight className="h-4 w-4 text-red-600" />
-                    )}
-                    <span className={`text-sm font-medium ${performanceChange >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                      {performanceChangePercent}%
-                    </span>
-                  </div>
+                  <p className="text-sm font-medium text-blue-700">Total ROI</p>
+                  <p className="text-2xl font-bold text-blue-900">{formatCurrency(totalROI)}</p>
+                  <p className="text-xs text-blue-600 mt-1">+{roiPercentage.toFixed(1)}% overall</p>
                 </div>
+                <ArrowUpRight className="h-8 w-8 text-blue-600" />
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-green-200 bg-gradient-to-br from-green-50 to-green-100">
             <CardContent className="p-6">
-              <div className="flex items-center space-x-2">
-                <div className="p-2 bg-emerald-50 rounded-lg">
-                  <TrendingUp className="h-5 w-5 text-emerald-600" />
-                </div>
+              <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Total ROI</p>
-                  <p className="text-2xl font-bold text-emerald-600">{formatCurrency(totalROI)}</p>
-                  <p className="text-sm text-slate-500 mt-1">+{roiPercentage}% gain</p>
+                  <p className="text-sm font-medium text-green-700">Portfolio Value</p>
+                  <p className="text-2xl font-bold text-green-900">{formatCurrency(currentBalance)}</p>
+                  <p className="text-xs text-green-600 mt-1">Current worth</p>
                 </div>
+                <TrendingUp className="h-8 w-8 text-green-600" />
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-purple-200 bg-gradient-to-br from-purple-50 to-purple-100">
             <CardContent className="p-6">
-              <div className="flex items-center space-x-2">
-                <div className="p-2 bg-amber-50 rounded-lg">
-                  <Target className="h-5 w-5 text-amber-600" />
-                </div>
+              <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Active Investments</p>
-                  <p className="text-2xl font-bold text-slate-900">{activeInvestments.length}</p>
-                  <p className="text-sm text-slate-500 mt-1">Across {tierDistribution.length} tiers</p>
+                  <p className="text-sm font-medium text-purple-700">Active Investments</p>
+                  <p className="text-2xl font-bold text-purple-900">{activeInvestments.length}</p>
+                  <p className="text-xs text-purple-600 mt-1">Currently earning</p>
                 </div>
+                <Activity className="h-8 w-8 text-purple-600" />
               </div>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-orange-200 bg-gradient-to-br from-orange-50 to-orange-100">
             <CardContent className="p-6">
-              <div className="flex items-center space-x-2">
-                <div className="p-2 bg-purple-50 rounded-lg">
-                  <Activity className="h-5 w-5 text-purple-600" />
-                </div>
+              <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-600">Avg. ROI Rate</p>
-                  <p className="text-2xl font-bold text-slate-900">
-                    {activeInvestments.length > 0 
-                      ? (activeInvestments.reduce((sum, inv) => sum + inv.roi, 0) / activeInvestments.length).toFixed(1)
-                      : 0}%
-                  </p>
-                  <p className="text-sm text-slate-500 mt-1">Expected return</p>
+                  <p className="text-sm font-medium text-orange-700">Avg ROI Rate</p>
+                  <p className="text-2xl font-bold text-orange-900">{(roiPercentage).toFixed(1)}%</p>
+                  <p className="text-xs text-orange-600 mt-1">Weighted average</p>
                 </div>
+                <Percent className="h-8 w-8 text-orange-600" />
               </div>
             </CardContent>
           </Card>
@@ -159,188 +146,126 @@ export default function PortfolioPerformancePage() {
 
         {/* Performance Tabs */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3 lg:w-[600px]">
-            <TabsTrigger value="overview">Performance Overview</TabsTrigger>
-            <TabsTrigger value="analytics">Investment Analytics</TabsTrigger>
-            <TabsTrigger value="distribution">Portfolio Distribution</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="distribution">Distribution</TabsTrigger>
+            <TabsTrigger value="timeline">Timeline</TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
 
+          {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-6">
-            {/* Performance Chart Placeholder */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <BarChart3 className="h-5 w-5" />
-                  <span>Portfolio Growth Over Time</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="h-80 bg-gradient-to-r from-blue-50 to-emerald-50 rounded-lg flex items-center justify-center">
-                  <div className="text-center">
-                    <TrendingUp className="h-12 w-12 text-slate-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-semibold text-slate-900 mb-2">Performance Chart</h3>
-                    <p className="text-slate-600">Interactive chart showing portfolio growth over time</p>
-                    <div className="mt-4 grid grid-cols-2 md:grid-cols-6 gap-4 text-center">
-                      {recentPerformance.map((data, index) => (
-                        <div key={index} className="p-3 bg-white rounded-lg border border-slate-200">
-                          <p className="text-xs text-slate-600 mb-1">{data.month.split(' ')[0]}</p>
-                          <p className="font-semibold text-slate-900">{formatCurrency(data.portfolioValue)}</p>
-                          <p className="text-xs text-emerald-600">+{formatCurrency(data.roi)}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Recent Performance Summary */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Monthly Performance</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {recentPerformance.slice(-3).map((data, index) => (
-                    <div key={index} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
-                      <div>
-                        <p className="font-medium text-slate-900">{data.month}</p>
-                        <p className="text-sm text-slate-600">{data.newInvestments} new investments</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-semibold text-slate-900">{formatCurrency(data.portfolioValue)}</p>
-                        <p className="text-sm text-emerald-600">+{formatCurrency(data.roi)} ROI</p>
-                      </div>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Investment Performance Metrics</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="text-center p-4 bg-blue-50 rounded-lg">
-                      <p className="text-2xl font-bold text-blue-600">{currentInvestor.activeInvestments}</p>
-                      <p className="text-sm text-slate-600">Active</p>
-                    </div>
-                    <div className="text-center p-4 bg-emerald-50 rounded-lg">
-                      <p className="text-2xl font-bold text-emerald-600">{currentInvestor.completedInvestments}</p>
-                      <p className="text-sm text-slate-600">Completed</p>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">Success Rate</span>
-                      <span className="font-medium">100%</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">Total Investments</span>
-                      <span className="font-medium">{currentInvestor.activeInvestments + currentInvestor.completedInvestments}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-600">Investment Period</span>
-                      <span className="font-medium">12 months</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="analytics" className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Performance Chart Placeholder */}
               <Card>
                 <CardHeader>
-                  <CardTitle>ROI Analysis by Tier</CardTitle>
+                  <CardTitle className="flex items-center space-x-2">
+                    <BarChart3 className="h-5 w-5" />
+                    <span>Monthly Performance</span>
+                  </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  {tierDistribution.map((tier) => (
-                    <div key={tier.tier} className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-2">
-                          <Badge variant="secondary">Tier {tier.tier}</Badge>
-                          <span className="text-sm text-slate-600">{tier.range}</span>
-                        </div>
-                        <div className="text-right">
-                          <p className="font-medium text-slate-900">{formatCurrency(tier.amount)}</p>
-                          <p className="text-sm text-slate-600">{tier.roi} ROI</p>
-                        </div>
-                      </div>
-                      <div className="w-full bg-slate-200 rounded-full h-2">
-                        <div 
-                          className="bg-blue-600 h-2 rounded-full transition-all" 
-                          style={{ width: `${tier.percentage}%` }}
-                        ></div>
-                      </div>
-                      <p className="text-xs text-slate-600">{tier.percentage}% of portfolio</p>
+                <CardContent>
+                  <div className="h-64 bg-gradient-to-br from-slate-50 to-slate-100 rounded-lg flex items-center justify-center">
+                    <div className="text-center">
+                      <BarChart3 className="h-12 w-12 text-slate-400 mx-auto mb-2" />
+                      <p className="text-slate-600">Performance chart visualization</p>
+                      <p className="text-sm text-slate-500">Shows monthly investment returns</p>
                     </div>
-                  ))}
+                  </div>
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Investment Timeline</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {activeInvestments.map((investment) => (
-                    <div key={investment.id} className="p-4 border border-slate-200 rounded-lg">
-                      <div className="flex items-center justify-between mb-2">
-                        <Badge variant="secondary">Tier {investment.tier}</Badge>
-                        <span className="text-sm text-slate-600">{investment.daysRemaining} days left</span>
-                      </div>
-                      <div className="space-y-2">
-                        <div className="flex justify-between">
-                          <span className="text-slate-600">Amount</span>
-                          <span className="font-medium">{formatCurrency(investment.amount)}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-slate-600">Current Value</span>
-                          <span className="font-medium text-green-600">{formatCurrency(investment.currentValue)}</span>
-                        </div>
-                        <div className="w-full bg-slate-200 rounded-full h-2">
-                          <div 
-                            className="bg-emerald-600 h-2 rounded-full transition-all" 
-                            style={{ width: `${investment.progress}%` }}
-                          ></div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="distribution" className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* ROI Breakdown */}
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-2">
                     <PieChart className="h-5 w-5" />
-                    <span>Portfolio Distribution</span>
+                    <span>ROI Breakdown by Tier</span>
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="h-64 bg-gradient-to-br from-slate-50 to-blue-50 rounded-lg flex items-center justify-center mb-6">
-                    <div className="text-center">
-                      <PieChart className="h-16 w-16 text-slate-400 mx-auto mb-4" />
-                      <p className="text-slate-600">Portfolio Distribution Chart</p>
-                    </div>
-                  </div>
-                  <div className="space-y-3">
-                    {tierDistribution.map((tier) => (
-                      <div key={tier.tier} className="flex items-center justify-between">
+                <CardContent className="space-y-4">
+                  {tierDistribution.map((tier) => (
+                    <div key={tier.tier} className="space-y-2">
+                      <div className="flex justify-between items-center">
                         <div className="flex items-center space-x-3">
-                          <div className={`w-3 h-3 rounded-full bg-blue-${(tier.tier * 100) + 100}`}></div>
-                          <span className="font-medium">Tier {tier.tier}</span>
+                          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                            <span className="text-white text-sm font-bold">T{tier.tier}</span>
+                          </div>
+                          <div>
+                            <p className="font-medium">Tier {tier.tier}</p>
+                            <p className="text-sm text-slate-600">{tier.roi} ROI • {tier.count} investments</p>
+                          </div>
                         </div>
                         <div className="text-right">
-                          <p className="font-medium">{tier.percentage}%</p>
-                          <p className="text-sm text-slate-600">{formatCurrency(tier.amount)}</p>
+                          <p className="font-semibold">{formatCurrency(tier.amount)}</p>
+                          <p className="text-sm text-slate-600">{tier.percentage.toFixed(1)}%</p>
+                        </div>
+                      </div>
+                      <Progress value={tier.percentage} className="h-2" />
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Recent Performance */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Recent Investment Performance</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {activeInvestments.slice(0, 3).map((investment) => {
+                    const tier = investmentTiers.find(t => t.tier === investment.tier)!;
+                    const currentROI = calculateROI(investment);
+                    const roiPercentage = (currentROI / investment.amount) * 100;
+
+                    return (
+                      <div key={investment.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
+                        <div className="flex items-center space-x-4">
+                          <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+                            <span className="text-white font-bold text-sm">T{tier.tier}</span>
+                          </div>
+                          <div>
+                            <p className="font-medium">Tier {tier.tier} Investment</p>
+                            <p className="text-sm text-slate-600">Started {formatDate(investment.startDate)}</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-semibold text-green-600">{formatCurrency(currentROI)}</p>
+                          <p className="text-sm text-slate-600">+{roiPercentage.toFixed(1)}%</p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Distribution Tab */}
+          <TabsContent value="distribution" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Portfolio Allocation */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Portfolio Allocation</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {tierDistribution.map((tier) => (
+                      <div key={tier.tier} className="space-y-3">
+                        <div className="flex justify-between items-center">
+                          <div className="flex items-center space-x-3">
+                            <div className="w-6 h-6 bg-blue-600 rounded"></div>
+                            <span className="font-medium">Tier {tier.tier}</span>
+                          </div>
+                          <span className="text-sm text-slate-600">{tier.percentage.toFixed(1)}%</span>
+                        </div>
+                        <Progress value={tier.percentage} className="h-3" />
+                        <div className="flex justify-between text-sm text-slate-600">
+                          <span>{formatCurrency(tier.amount)}</span>
+                          <span>{tier.count} investment{tier.count !== 1 ? 's' : ''}</span>
                         </div>
                       </div>
                     ))}
@@ -348,48 +273,161 @@ export default function PortfolioPerformancePage() {
                 </CardContent>
               </Card>
 
+              {/* Risk Distribution */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Investment Summary</CardTitle>
+                  <CardTitle>Risk & Return Distribution</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="text-center p-6 bg-gradient-to-r from-blue-50 to-emerald-50 rounded-lg">
-                    <p className="text-3xl font-bold text-slate-900 mb-2">{formatCurrency(totalPortfolioValue)}</p>
-                    <p className="text-slate-600 mb-4">Total Portfolio Value</p>
-                    <div className="grid grid-cols-2 gap-4 text-center">
-                      <div>
-                        <p className="text-lg font-semibold text-blue-600">{formatCurrency(totalInvested)}</p>
-                        <p className="text-xs text-slate-600">Invested</p>
-                      </div>
-                      <div>
-                        <p className="text-lg font-semibold text-emerald-600">{formatCurrency(totalROI)}</p>
-                        <p className="text-xs text-slate-600">Returns</p>
-                      </div>
-                    </div>
-                  </div>
-
+                <CardContent>
                   <div className="space-y-4">
-                    <h4 className="font-semibold text-slate-900">Quick Stats</h4>
-                    <div className="space-y-3">
-                      <div className="flex justify-between">
-                        <span className="text-slate-600">Average Investment</span>
-                        <span className="font-medium">
-                          {formatCurrency(totalInvested / (currentInvestor.activeInvestments + currentInvestor.completedInvestments))}
-                        </span>
+                    {tierDistribution.map((tier) => {
+                      const riskLevel = tier.tier <= 2 ? 'Low' : tier.tier <= 5 ? 'Medium' : 'High';
+                      const riskColor = tier.tier <= 2 ? 'text-green-600' : tier.tier <= 5 ? 'text-yellow-600' : 'text-red-600';
+                      
+                      return (
+                        <div key={tier.tier} className="p-4 bg-slate-50 rounded-lg">
+                          <div className="flex justify-between items-start mb-2">
+                            <div>
+                              <p className="font-medium">Tier {tier.tier}</p>
+                              <p className={`text-sm ${riskColor}`}>{riskLevel} Risk</p>
+                            </div>
+                            <div className="text-right">
+                              <p className="font-semibold">{tier.roi}</p>
+                              <p className="text-sm text-slate-600">Expected ROI</p>
+                            </div>
+                          </div>
+                          <div className="flex justify-between text-sm text-slate-600">
+                            <span>{formatCurrency(tier.amount)} invested</span>
+                            <span>{tier.percentage.toFixed(1)}% of portfolio</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Timeline Tab */}
+          <TabsContent value="timeline" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center space-x-2">
+                  <Calendar className="h-5 w-5" />
+                  <span>Investment Timeline</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-6">
+                  {mockInvestments.sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime()).map((investment, index) => {
+                    const tier = investmentTiers.find(t => t.tier === investment.tier)!;
+                    const isLast = index === mockInvestments.length - 1;
+                    const currentROI = investment.status === 'completed' ? (investment.actualReturn! - investment.amount) : calculateROI(investment);
+
+                    return (
+                      <div key={investment.id} className="flex items-start space-x-4">
+                        <div className="flex flex-col items-center">
+                          <div className={`w-4 h-4 rounded-full ${investment.status === 'completed' ? 'bg-green-600' : 'bg-blue-600'}`}></div>
+                          {!isLast && <div className="w-px h-12 bg-slate-200 mt-2"></div>}
+                        </div>
+                        <div className="flex-1 pb-6">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <p className="font-medium">Tier {tier.tier} Investment</p>
+                              <p className="text-sm text-slate-600">{formatDate(investment.startDate)}</p>
+                            </div>
+                            <div className="text-right">
+                              <p className="font-semibold">{formatCurrency(investment.amount)}</p>
+                              <p className="text-sm text-green-600">+{formatCurrency(currentROI)} ROI</p>
+                            </div>
+                          </div>
+                          <Badge className={`mt-2 ${investment.status === 'completed' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}`}>
+                            {investment.status === 'completed' ? 'Completed' : 'Active'}
+                          </Badge>
+                        </div>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-slate-600">Best Performing Tier</span>
-                        <span className="font-medium">
-                          Tier {tierDistribution.reduce((best, current) => 
-                            parseFloat(current.roi) > parseFloat(best.roi) ? current : best, tierDistribution[0] || {roi: '0%', tier: 'N/A'}
-                          ).tier}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-slate-600">Investment Horizon</span>
-                        <span className="font-medium">Long Term</span>
-                      </div>
-                    </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Analytics Tab */}
+          <TabsContent value="analytics" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Performance Metrics */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Performance Metrics</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex justify-between">
+                    <span className="text-slate-600">Best Performing Tier</span>
+                    <span className="font-semibold">Tier 3 (20%)</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-600">Average Investment</span>
+                    <span className="font-semibold">{formatCurrency(totalInvested / mockInvestments.length)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-600">Total Transactions</span>
+                    <span className="font-semibold">{mockTransactions.length}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-600">Portfolio Diversity</span>
+                    <span className="font-semibold">{tierDistribution.length} Tiers</span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Growth Metrics */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Growth Analysis</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex justify-between">
+                    <span className="text-slate-600">Monthly Growth Rate</span>
+                    <span className="font-semibold text-green-600">+12.4%</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-600">YTD Performance</span>
+                    <span className="font-semibold text-green-600">+{roiPercentage.toFixed(1)}%</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-600">Best Month</span>
+                    <span className="font-semibold">November 2024</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-600">Compound Growth</span>
+                    <span className="font-semibold text-green-600">Positive</span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Risk Analysis */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Risk Analysis</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex justify-between">
+                    <span className="text-slate-600">Risk Level</span>
+                    <span className="font-semibold text-yellow-600">Medium</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-600">Diversification Score</span>
+                    <span className="font-semibold">8.5/10</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-600">High-Risk Allocation</span>
+                    <span className="font-semibold">{tierDistribution.filter(t => t.tier > 5).reduce((sum, t) => sum + t.percentage, 0).toFixed(1)}%</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-600">Stability Rating</span>
+                    <span className="font-semibold text-green-600">Excellent</span>
                   </div>
                 </CardContent>
               </Card>
@@ -399,4 +437,4 @@ export default function PortfolioPerformancePage() {
       </div>
     </DashboardLayout>
   );
-} 
+}

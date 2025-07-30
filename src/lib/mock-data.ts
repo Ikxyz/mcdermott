@@ -1,12 +1,12 @@
-export interface InvestmentPlan {
+// Mock data store for McDermott Investment Platform
+export interface InvestmentTier {
   tier: number;
   range: string;
   duration: string;
+  durationDays: number;
   roi: string;
   minInvestment: number;
   maxInvestment: number;
-  durationDays: number;
-  roiPercentage: number;
 }
 
 export interface Investment {
@@ -16,12 +16,10 @@ export interface Investment {
   amount: number;
   startDate: string;
   endDate: string;
-  status: 'active' | 'completed' | 'withdrawn';
-  currentValue: number;
-  roi: number;
-  roiAmount: number;
-  daysRemaining: number;
-  progress: number;
+  status: 'active' | 'completed' | 'pending';
+  currentROI: number;
+  projectedReturn: number;
+  actualReturn?: number;
 }
 
 export interface WithdrawalRequest {
@@ -30,280 +28,272 @@ export interface WithdrawalRequest {
   amount: number;
   requestDate: string;
   status: 'processing' | 'pending' | 'cant_withdraw' | 'completed';
-  bankDetails?: string;
-  walletAddress?: string;
+  paymentMethod: 'bank' | 'crypto';
+  bankDetails?: {
+    accountName: string;
+    accountNumber: string;
+    bankName: string;
+    routingNumber: string;
+  };
+  cryptoDetails?: {
+    walletAddress: string;
+    currency: string;
+  };
   token?: string;
-  adminToken?: string;
+  processedDate?: string;
   reason?: string;
 }
 
-export interface Transaction {
+export interface Investor {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  address: string;
+  origin: string;
+  joinDate: string;
+  totalInvested: number;
+  currentBalance: number;
+  totalROI: number;
+  status: 'active' | 'inactive';
+}
+
+export interface TransactionHistory {
   id: string;
   investorId: string;
   type: 'investment' | 'withdrawal' | 'roi_payout';
   amount: number;
   date: string;
   description: string;
-  investmentId?: string;
-  withdrawalId?: string;
+  status: 'completed' | 'pending' | 'failed';
 }
 
-export interface Investor {
-  id: string;
-  fullName: string;
-  email: string;
-  phone: string;
-  origin: string;
-  address: string;
-  joinDate: string;
-  totalInvested: number;
-  currentPortfolioValue: number;
-  totalROI: number;
-  activeInvestments: number;
-  completedInvestments: number;
-  status: 'active' | 'inactive';
-}
-
-export interface PerformanceData {
-  month: string;
-  portfolioValue: number;
-  roi: number;
-  newInvestments: number;
-}
-
-// Investment Plans Data
-export const investmentPlans: InvestmentPlan[] = [
-  { tier: 1, range: "$5K - $10K", duration: "30 Days", roi: "10%", minInvestment: 5000, maxInvestment: 10000, durationDays: 30, roiPercentage: 10 },
-  { tier: 2, range: "$10K - $25K", duration: "60 Days", roi: "15%", minInvestment: 10000, maxInvestment: 25000, durationDays: 60, roiPercentage: 15 },
-  { tier: 3, range: "$25K - $50K", duration: "90 Days", roi: "20%", minInvestment: 25000, maxInvestment: 50000, durationDays: 90, roiPercentage: 20 },
-  { tier: 4, range: "$50K - $100K", duration: "150 Days", roi: "25%", minInvestment: 50000, maxInvestment: 100000, durationDays: 150, roiPercentage: 25 },
-  { tier: 5, range: "$100K - $500K", duration: "210 Days", roi: "30%", minInvestment: 100000, maxInvestment: 500000, durationDays: 210, roiPercentage: 30 },
-  { tier: 6, range: "$500K - $1M", duration: "300 Days", roi: "35%", minInvestment: 500000, maxInvestment: 1000000, durationDays: 300, roiPercentage: 35 },
-  { tier: 7, range: "$1M - $5M", duration: "365 Days", roi: "40%", minInvestment: 1000000, maxInvestment: 5000000, durationDays: 365, roiPercentage: 40 },
-  { tier: 8, range: "$5M - $10M", duration: "510 Days", roi: "45%", minInvestment: 5000000, maxInvestment: 10000000, durationDays: 510, roiPercentage: 45 },
+// Investment Tiers (from PRD)
+export const investmentTiers: InvestmentTier[] = [
+  { tier: 1, range: "$5K - $10K", duration: "30 Days", durationDays: 30, roi: "10%", minInvestment: 5000, maxInvestment: 10000 },
+  { tier: 2, range: "$10K - $25K", duration: "60 Days", durationDays: 60, roi: "15%", minInvestment: 10000, maxInvestment: 25000 },
+  { tier: 3, range: "$25K - $50K", duration: "90 Days", durationDays: 90, roi: "20%", minInvestment: 25000, maxInvestment: 50000 },
+  { tier: 4, range: "$50K - $100K", duration: "150 Days", durationDays: 150, roi: "25%", minInvestment: 50000, maxInvestment: 100000 },
+  { tier: 5, range: "$100K - $500K", duration: "210 Days", durationDays: 210, roi: "30%", minInvestment: 100000, maxInvestment: 500000 },
+  { tier: 6, range: "$500K - $1M", duration: "300 Days", durationDays: 300, roi: "35%", minInvestment: 500000, maxInvestment: 1000000 },
+  { tier: 7, range: "$1M - $5M", duration: "365 Days", durationDays: 365, roi: "40%", minInvestment: 1000000, maxInvestment: 5000000 },
+  { tier: 8, range: "$5M - $10M", duration: "510 Days", durationDays: 510, roi: "45%", minInvestment: 5000000, maxInvestment: 10000000 },
 ];
 
-// Mock Current Investor Data
+// Mock current investor (would come from auth in real app)
 export const currentInvestor: Investor = {
-  id: "inv_001",
-  fullName: "John McDermott",
-  email: "john.mcdermott@email.com",
+  id: "inv-001",
+  firstName: "John",
+  lastName: "Smith",
+  email: "john.smith@email.com",
   phone: "+1 (555) 123-4567",
-  origin: "New York, USA",
-  address: "123 Investment Street, New York, NY 10001",
+  address: "123 Main Street, New York, NY 10001",
+  origin: "United States",
   joinDate: "2024-01-15",
-  totalInvested: 275000,
-  currentPortfolioValue: 312500,
-  totalROI: 37500,
-  activeInvestments: 3,
-  completedInvestments: 2,
+  totalInvested: 285000,
+  currentBalance: 342750,
+  totalROI: 57750,
   status: "active"
 };
 
-// Mock Investor Investments
-export const investorInvestments: Investment[] = [
+// Mock investments for current investor
+export const mockInvestments: Investment[] = [
   {
-    id: "inv_001_001",
-    investorId: "inv_001",
+    id: "inv-001-001",
+    investorId: "inv-001",
     tier: 3,
-    amount: 50000,
-    startDate: "2024-10-01",
-    endDate: "2024-12-30",
-    status: "active",
-    currentValue: 58000,
-    roi: 20,
-    roiAmount: 10000,
-    daysRemaining: 45,
-    progress: 65
+    amount: 35000,
+    startDate: "2024-01-20",
+    endDate: "2024-04-20",
+    status: "completed",
+    currentROI: 20,
+    projectedReturn: 42000,
+    actualReturn: 42000
   },
   {
-    id: "inv_001_002",
-    investorId: "inv_001",
+    id: "inv-001-002",
+    investorId: "inv-001",
     tier: 5,
     amount: 150000,
-    startDate: "2024-08-15",
-    endDate: "2025-03-13",
+    startDate: "2024-06-01",
+    endDate: "2024-12-28",
     status: "active",
-    currentValue: 180000,
-    roi: 30,
-    roiAmount: 45000,
-    daysRemaining: 89,
-    progress: 58
+    currentROI: 18.5,
+    projectedReturn: 195000
   },
   {
-    id: "inv_001_003",
-    investorId: "inv_001",
+    id: "inv-001-003",
+    investorId: "inv-001",
+    tier: 4,
+    amount: 75000,
+    startDate: "2024-09-15",
+    endDate: "2025-02-12",
+    status: "active",
+    currentROI: 8.2,
+    projectedReturn: 93750
+  },
+  {
+    id: "inv-001-004",
+    investorId: "inv-001",
     tier: 2,
     amount: 25000,
     startDate: "2024-11-01",
     endDate: "2024-12-31",
     status: "active",
-    currentValue: 26500,
-    roi: 15,
-    roiAmount: 3750,
-    daysRemaining: 15,
-    progress: 85
-  },
-  {
-    id: "inv_001_004",
-    investorId: "inv_001",
-    tier: 4,
-    amount: 75000,
-    startDate: "2024-03-01",
-    endDate: "2024-07-29",
-    status: "completed",
-    currentValue: 93750,
-    roi: 25,
-    roiAmount: 18750,
-    daysRemaining: 0,
-    progress: 100
-  },
-  {
-    id: "inv_001_005",
-    investorId: "inv_001",
-    tier: 1,
-    amount: 8000,
-    startDate: "2024-01-15",
-    endDate: "2024-02-14",
-    status: "completed",
-    currentValue: 8800,
-    roi: 10,
-    roiAmount: 800,
-    daysRemaining: 0,
-    progress: 100
+    currentROI: 5.8,
+    projectedReturn: 28750
   }
 ];
 
-// Mock Withdrawal Requests
-export const withdrawalRequests: WithdrawalRequest[] = [
+// Mock withdrawal requests
+export const mockWithdrawals: WithdrawalRequest[] = [
   {
-    id: "wd_001",
-    investorId: "inv_001",
-    amount: 25000,
-    requestDate: "2024-12-01",
-    status: "processing",
-    bankDetails: "Chase Bank - Account: ****1234",
-    token: "TOKEN123",
-    adminToken: "ADMIN456"
-  },
-  {
-    id: "wd_002",
-    investorId: "inv_001",
-    amount: 50000,
-    requestDate: "2024-11-15",
+    id: "wd-001",
+    investorId: "inv-001",
+    amount: 42000,
+    requestDate: "2024-04-25",
     status: "completed",
-    bankDetails: "Wells Fargo - Account: ****5678"
+    paymentMethod: "bank",
+    bankDetails: {
+      accountName: "John Smith",
+      accountNumber: "****1234",
+      bankName: "Chase Bank",
+      routingNumber: "021000021"
+    },
+    token: "MCT-789456",
+    processedDate: "2024-04-28"
   },
   {
-    id: "wd_003",
-    investorId: "inv_001",
+    id: "wd-002",
+    investorId: "inv-001",
     amount: 15000,
-    requestDate: "2024-10-20",
-    status: "cant_withdraw",
-    reason: "Investment period not completed",
-    bankDetails: "Bank of America - Account: ****9012"
+    requestDate: "2024-11-15",
+    status: "processing",
+    paymentMethod: "crypto",
+    cryptoDetails: {
+      walletAddress: "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+      currency: "BTC"
+    }
+  },
+  {
+    id: "wd-003",
+    investorId: "inv-001",
+    amount: 5000,
+    requestDate: "2024-12-01",
+    status: "pending",
+    paymentMethod: "bank",
+    bankDetails: {
+      accountName: "John Smith",
+      accountNumber: "****5678",
+      bankName: "Bank of America",
+      routingNumber: "026009593"
+    }
   }
 ];
 
-// Mock Transaction History
-export const transactions: Transaction[] = [
+// Mock transaction history
+export const mockTransactions: TransactionHistory[] = [
   {
-    id: "tx_001",
-    investorId: "inv_001",
+    id: "tx-001",
+    investorId: "inv-001",
     type: "investment",
-    amount: 50000,
-    date: "2024-10-01",
+    amount: 35000,
+    date: "2024-01-20",
     description: "Investment in Tier 3 Plan",
-    investmentId: "inv_001_001"
+    status: "completed"
   },
   {
-    id: "tx_002",
-    investorId: "inv_001",
+    id: "tx-002",
+    investorId: "inv-001",
+    type: "roi_payout",
+    amount: 7000,
+    date: "2024-04-20",
+    description: "ROI Payment - Tier 3 (20%)",
+    status: "completed"
+  },
+  {
+    id: "tx-003",
+    investorId: "inv-001",
+    type: "withdrawal",
+    amount: 42000,
+    date: "2024-04-28",
+    description: "Withdrawal - Investment + ROI",
+    status: "completed"
+  },
+  {
+    id: "tx-004",
+    investorId: "inv-001",
     type: "investment",
     amount: 150000,
-    date: "2024-08-15",
+    date: "2024-06-01",
     description: "Investment in Tier 5 Plan",
-    investmentId: "inv_001_002"
+    status: "completed"
   },
   {
-    id: "tx_003",
-    investorId: "inv_001",
-    type: "withdrawal",
-    amount: 50000,
-    date: "2024-11-15",
-    description: "Withdrawal Request Completed",
-    withdrawalId: "wd_002"
+    id: "tx-005",
+    investorId: "inv-001",
+    type: "investment",
+    amount: 75000,
+    date: "2024-09-15",
+    description: "Investment in Tier 4 Plan",
+    status: "completed"
   },
   {
-    id: "tx_004",
-    investorId: "inv_001",
-    type: "roi_payout",
-    amount: 18750,
-    date: "2024-07-29",
-    description: "ROI Payout - Tier 4 Completed",
-    investmentId: "inv_001_004"
-  },
-  {
-    id: "tx_005",
-    investorId: "inv_001",
+    id: "tx-006",
+    investorId: "inv-001",
     type: "investment",
     amount: 25000,
     date: "2024-11-01",
     description: "Investment in Tier 2 Plan",
-    investmentId: "inv_001_003"
+    status: "completed"
+  },
+  {
+    id: "tx-007",
+    investorId: "inv-001",
+    type: "withdrawal",
+    amount: 15000,
+    date: "2024-11-15",
+    description: "Partial Withdrawal Request",
+    status: "pending"
   }
 ];
 
-// Mock Performance Data
-export const performanceData: PerformanceData[] = [
-  { month: "Jan 2024", portfolioValue: 8000, roi: 800, newInvestments: 1 },
-  { month: "Feb 2024", portfolioValue: 8800, roi: 800, newInvestments: 0 },
-  { month: "Mar 2024", portfolioValue: 83800, roi: 800, newInvestments: 1 },
-  { month: "Apr 2024", portfolioValue: 90000, roi: 6200, newInvestments: 0 },
-  { month: "May 2024", portfolioValue: 95000, roi: 11200, newInvestments: 0 },
-  { month: "Jun 2024", portfolioValue: 98000, roi: 15200, newInvestments: 0 },
-  { month: "Jul 2024", portfolioValue: 102550, roi: 19550, newInvestments: 0 },
-  { month: "Aug 2024", portfolioValue: 252550, roi: 19550, newInvestments: 1 },
-  { month: "Sep 2024", portfolioValue: 270000, roi: 37050, newInvestments: 0 },
-  { month: "Oct 2024", portfolioValue: 320000, roi: 45050, newInvestments: 1 },
-  { month: "Nov 2024", portfolioValue: 346500, roi: 56550, newInvestments: 1 },
-  { month: "Dec 2024", portfolioValue: 312500, roi: 37500, newInvestments: 0 }
-];
-
-// Utility functions
-export const formatCurrency = (amount: number): string => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(amount);
+// Utility functions for calculations
+export const calculateROI = (investment: Investment): number => {
+  const daysPassed = Math.floor((new Date().getTime() - new Date(investment.startDate).getTime()) / (1000 * 60 * 60 * 24));
+  const totalDays = investment.status === 'completed' ? investment.tier === 1 ? 30 : investment.tier === 2 ? 60 : investment.tier === 3 ? 90 : investment.tier === 4 ? 150 : investment.tier === 5 ? 210 : investment.tier === 6 ? 300 : investment.tier === 7 ? 365 : 510 : Math.floor((new Date(investment.endDate).getTime() - new Date(investment.startDate).getTime()) / (1000 * 60 * 60 * 24));
+  
+  const roiPercentage = investment.tier === 1 ? 10 : investment.tier === 2 ? 15 : investment.tier === 3 ? 20 : investment.tier === 4 ? 25 : investment.tier === 5 ? 30 : investment.tier === 6 ? 35 : investment.tier === 7 ? 40 : 45;
+  
+  const progressPercentage = Math.min(daysPassed / totalDays, 1);
+  return (investment.amount * (roiPercentage / 100)) * progressPercentage;
 };
 
-export const formatDate = (dateString: string): string => {
-  return new Date(dateString).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
+export const getInvestmentStatus = (investment: Investment): { color: string; label: string } => {
+  switch (investment.status) {
+    case 'active':
+      return { color: 'bg-green-100 text-green-800', label: 'Active' };
+    case 'completed':
+      return { color: 'bg-blue-100 text-blue-800', label: 'Completed' };
+    case 'pending':
+      return { color: 'bg-yellow-100 text-yellow-800', label: 'Pending' };
+    default:
+      return { color: 'bg-gray-100 text-gray-800', label: 'Unknown' };
+  }
 };
 
-export const getInvestmentPlan = (tier: number): InvestmentPlan | undefined => {
-  return investmentPlans.find(plan => plan.tier === tier);
+export const getWithdrawalStatus = (status: string): { color: string; label: string } => {
+  switch (status) {
+    case 'processing':
+      return { color: 'bg-blue-100 text-blue-800', label: 'Processing' };
+    case 'pending':
+      return { color: 'bg-yellow-100 text-yellow-800', label: 'Pending' };
+    case 'cant_withdraw':
+      return { color: 'bg-red-100 text-red-800', label: "Can't Withdraw" };
+    case 'completed':
+      return { color: 'bg-green-100 text-green-800', label: 'Completed' };
+    default:
+      return { color: 'bg-gray-100 text-gray-800', label: 'Unknown' };
+  }
 };
-
-export const getActiveInvestments = (): Investment[] => {
-  return investorInvestments.filter(inv => inv.status === 'active');
-};
-
-export const getCompletedInvestments = (): Investment[] => {
-  return investorInvestments.filter(inv => inv.status === 'completed');
-};
-
-export const getPendingWithdrawals = (): WithdrawalRequest[] => {
-  return withdrawalRequests.filter(wd => wd.status === 'processing' || wd.status === 'pending');
-};
-
-export const getRecentTransactions = (limit: number = 10): Transaction[] => {
-  return transactions
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, limit);
-}; 
