@@ -3,10 +3,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { 
-  TrendingUp, 
-  DollarSign, 
-  PieChart, 
+import {
+  TrendingUp,
+  DollarSign,
+  PieChart,
   Target,
   ArrowUpRight,
   ArrowDownRight,
@@ -154,27 +154,27 @@ export default function InvestorDashboard() {
             <CardContent>
               <div className="space-y-4">
                 {[
-                  { 
-                    tier: "Tier 5", 
-                    amount: "$500,000", 
-                    status: "Active", 
-                    roi: "+30%", 
+                  {
+                    tier: "Tier 5",
+                    amount: "$500,000",
+                    status: "Active",
+                    roi: "+30%",
                     progress: 65,
                     daysLeft: 85
                   },
-                  { 
-                    tier: "Tier 3", 
-                    amount: "$75,000", 
-                    status: "Active", 
-                    roi: "+20%", 
+                  {
+                    tier: "Tier 3",
+                    amount: "$75,000",
+                    status: "Active",
+                    roi: "+20%",
                     progress: 80,
                     daysLeft: 18
                   },
-                  { 
-                    tier: "Tier 2", 
-                    amount: "$25,000", 
-                    status: "Maturing", 
-                    roi: "+15%", 
+                  {
+                    tier: "Tier 2",
+                    amount: "$25,000",
+                    status: "Maturing",
+                    roi: "+15%",
                     progress: 95,
                     daysLeft: 5
                   },
@@ -186,7 +186,7 @@ export default function InvestorDashboard() {
                         <p className="text-sm text-slate-500">{investment.amount}</p>
                       </div>
                       <div className="text-right">
-                        <Badge 
+                        <Badge
                           variant={investment.status === 'Maturing' ? 'default' : 'secondary'}
                           className={investment.status === 'Maturing' ? 'bg-orange-100 text-orange-700' : ''}
                         >
@@ -232,7 +232,7 @@ export default function InvestorDashboard() {
                     <span className="text-sm font-medium text-slate-900">65%</span>
                   </div>
                 </div>
-                
+
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
                     <div className="w-3 h-3 bg-green-500 rounded-full"></div>
@@ -245,7 +245,7 @@ export default function InvestorDashboard() {
                     <span className="text-sm font-medium text-slate-900">25%</span>
                   </div>
                 </div>
-                
+
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
                     <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
@@ -259,7 +259,7 @@ export default function InvestorDashboard() {
                   </div>
                 </div>
               </div>
-              
+
               <div className="mt-6 p-4 bg-slate-50 rounded-lg">
                 <div className="flex items-center space-x-2 mb-2">
                   <CheckCircle className="h-4 w-4 text-green-600" />
@@ -269,7 +269,7 @@ export default function InvestorDashboard() {
                   Well-diversified across multiple tiers with strong ROI potential
                 </p>
               </div>
-              
+
               <Button variant="outline" className="w-full mt-4">
                 View Detailed Analysis
               </Button>
@@ -298,12 +298,12 @@ export default function InvestorDashboard() {
                       <p className="font-medium text-slate-900">{withdrawal.amount}</p>
                       <p className="text-xs text-slate-500">{withdrawal.date}</p>
                     </div>
-                    <Badge 
+                    <Badge
                       variant="outline"
                       className={
                         withdrawal.color === 'green' ? 'border-green-200 text-green-700 bg-green-50' :
-                        withdrawal.color === 'yellow' ? 'border-yellow-200 text-yellow-700 bg-yellow-50' :
-                        'border-blue-200 text-blue-700 bg-blue-50'
+                          withdrawal.color === 'yellow' ? 'border-yellow-200 text-yellow-700 bg-yellow-50' :
+                            'border-blue-200 text-blue-700 bg-blue-50'
                       }
                     >
                       {withdrawal.status}
@@ -346,4 +346,4 @@ export default function InvestorDashboard() {
       </div>
     </DashboardLayout>
   );
-} 
+}
