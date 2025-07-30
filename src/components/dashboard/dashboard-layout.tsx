@@ -79,13 +79,13 @@ export function DashboardLayout({ children, userRole }: DashboardLayoutProps) {
                     />
                )}
 
-                               {/* Desktop layout wrapper */}
-                <div className="lg:flex lg:h-screen">
-                     {/* Sidebar */}
-                     <div className={cn(
-                          "fixed inset-y-0 left-0 z-50 w-72 bg-white shadow-xl transform transition-transform duration-200 ease-in-out lg:relative lg:translate-x-0 lg:flex lg:flex-col border-r border-slate-200",
-                          sidebarOpen ? "translate-x-0" : "-translate-x-full"
-                     )}>
+               {/* Desktop layout wrapper */}
+               <div className="lg:flex lg:h-screen">
+                    {/* Sidebar */}
+                    <div className={cn(
+                         "fixed inset-y-0 left-0 z-50 w-72 bg-white shadow-xl transform transition-transform duration-200 ease-in-out lg:relative lg:translate-x-0 lg:flex lg:flex-col border-r border-slate-200",
+                         sidebarOpen ? "translate-x-0" : "-translate-x-full"
+                    )}>
                          <div className="flex flex-col h-full">
                               {/* Logo */}
                               <div className="flex items-center justify-between p-6 border-b border-slate-200 bg-gradient-to-r from-blue-600 to-blue-700">
