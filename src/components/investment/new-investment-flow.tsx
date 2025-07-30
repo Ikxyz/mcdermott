@@ -23,7 +23,7 @@ import {
      FileText,
      CreditCard
 } from "lucide-react";
-import { investmentPlans, formatCurrency, currentInvestor } from "@/lib/mock-data";
+import { investmentTiers, formatCurrency, InvestmentTier } from "@/lib/mock-data";
 
 interface NewInvestmentFlowProps {
      isOpen: boolean;
@@ -40,10 +40,11 @@ export function NewInvestmentFlow({ isOpen, onClose, preselectedTier }: NewInves
      const [agreeToTerms, setAgreeToTerms] = useState(false);
      const [isProcessing, setIsProcessing] = useState(false);
 
-     const selectedPlan = investmentPlans.find(plan => plan.tier === selectedTier);
-     const amount = parseFloat(investmentAmount) || 0;
-     const projectedROI = amount * (selectedPlan?.roiPercentage || 0) / 100;
-     const totalReturn = amount + projectedROI;
+         const selectedPlan = investmentTiers.find((plan: InvestmentTier) => plan.tier === selectedTier);
+    const amount = parseFloat(investmentAmount) || 0;
+    const roiPercentage = selectedPlan ? parseFloat(selectedPlan.roi.replace('%', '')) : 0;
+    const projectedROI = amount * roiPercentage / 100;
+    const totalReturn = amount + projectedROI;
 
      const isAmountValid = amount >= (selectedPlan?.minInvestment || 0) && amount <= (selectedPlan?.maxInvestment || 0);
 
@@ -150,8 +151,8 @@ export function NewInvestmentFlow({ isOpen, onClose, preselectedTier }: NewInves
                                              <p className="text-slate-600">Select the tier that matches your investment goals</p>
                                         </div>
 
-                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                                             {investmentPlans.map((plan) => (
+                                                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                             {investmentTiers.map((plan: InvestmentTier) => (
                                                   <Card
                                                        key={plan.tier}
                                                        className={`cursor-pointer transition-all duration-200 hover:shadow-lg ${selectedTier === plan.tier
@@ -293,7 +294,7 @@ export function NewInvestmentFlow({ isOpen, onClose, preselectedTier }: NewInves
                                                             {amount > 0 && (
                                                                  <div className="p-3 bg-blue-50 rounded-lg">
                                                                       <p className="text-sm text-blue-700 text-center">
-                                                                           You'll earn <strong>{formatCurrency(projectedROI)}</strong> in returns
+                                                                           You&apos;ll earn <strong>{formatCurrency(projectedROI)}</strong> in returns
                                                                       </p>
                                                                  </div>
                                                             )}
@@ -308,7 +309,7 @@ export function NewInvestmentFlow({ isOpen, onClose, preselectedTier }: NewInves
                                    <div className="space-y-6">
                                         <div className="text-center">
                                              <h3 className="text-xl font-bold text-slate-900">Payment Method</h3>
-                                             <p className="text-slate-600">Choose how you'd like to fund your investment</p>
+                                             <p className="text-slate-600">Choose how you&apos;d like to fund your investment</p>
                                         </div>
 
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -387,7 +388,7 @@ export function NewInvestmentFlow({ isOpen, onClose, preselectedTier }: NewInves
                                              <Alert>
                                                   <AlertCircle className="h-4 w-4" />
                                                   <AlertDescription>
-                                                       Processing fees may apply depending on the payment method selected. You'll see all fees before confirming.
+                                                       Processing fees may apply depending on the payment method selected. You&apos;ll see all fees before confirming.
                                                   </AlertDescription>
                                              </Alert>
                                         )}
@@ -456,7 +457,7 @@ export function NewInvestmentFlow({ isOpen, onClose, preselectedTier }: NewInves
                                                             <Checkbox
                                                                  id="terms"
                                                                  checked={agreeToTerms}
-                                                                 onCheckedChange={(checked) => setAgreeToTerms(checked as boolean)}
+                                                                 onCheckedChange={(checked: boolean) => setAgreeToTerms(checked)}
                                                             />
                                                             <label htmlFor="terms" className="text-sm text-slate-600 leading-5">
                                                                  I agree to the{" "}
