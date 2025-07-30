@@ -327,7 +327,7 @@ export default function StatementsReportsPage() {
                                         <Alert>
                                              <AlertCircle className="h-4 w-4" />
                                              <AlertDescription>
-                                                  Report generation may take 1-2 minutes depending on the data range. You'll receive an email notification when ready.
+                                                  Report generation may take 1-2 minutes depending on the data range. You&apos;ll receive an email notification when ready.
                                              </AlertDescription>
                                         </Alert>
 
@@ -344,7 +344,7 @@ export default function StatementsReportsPage() {
                               {/* Report Preview */}
                               <Card>
                                    <CardHeader>
-                                        <CardTitle>What's Included in Your Report</CardTitle>
+                                        <CardTitle>What&apos;s Included in Your Report</CardTitle>
                                    </CardHeader>
                                    <CardContent>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -123,7 +123,7 @@ export default function WorkerDashboard() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Today's Tasks</CardTitle>
+              <CardTitle>Today&apos;s Tasks</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">

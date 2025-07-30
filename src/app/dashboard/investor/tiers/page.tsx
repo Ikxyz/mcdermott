@@ -26,7 +26,8 @@ import {
      AlertCircle,
      Calculator
 } from "lucide-react";
-import { investmentPlans, formatCurrency } from "@/lib/mock-data";
+import { investmentTiers, formatCurrency, InvestmentTier } from "@/lib/mock-data";
+import { LucideIcon } from "lucide-react";
 
 export default function InvestmentTiersPage() {
      const searchParams = useSearchParams();
@@ -40,7 +41,7 @@ export default function InvestmentTiersPage() {
      const [showInvestmentDialog, setShowInvestmentDialog] = useState(false);
 
      // Enhanced tier data with colors and icons
-     const enhancedTiers = investmentPlans.map((tier, index) => ({
+     const enhancedTiers = investmentTiers.map((tier, index) => ({
           ...tier,
           color: [
                "bg-slate-500", "bg-blue-500", "bg-green-500", "bg-purple-500",
@@ -82,7 +83,7 @@ export default function InvestmentTiersPage() {
           }
      }, [selectedTierParam]);
 
-     const handleInvestment = async (tier: any) => {
+     const handleInvestment = async (tier: InvestmentTier & { color: string; bgColor: string; borderColor: string; icon: LucideIcon; level: string; description: string }) => {
           const amount = parseFloat(investmentAmount);
 
           if (amount < tier.minInvestment || amount > tier.maxInvestment) {
@@ -134,7 +135,7 @@ export default function InvestmentTiersPage() {
                          <Alert>
                               <Target className="h-4 w-4" />
                               <AlertDescription>
-                                   You've selected Tier {selectedTierParam}. Scroll down to see the details and start investing.
+                                   You&apos;ve selected Tier {selectedTierParam}. Scroll down to see the details and start investing.
                               </AlertDescription>
                          </Alert>
                     )}

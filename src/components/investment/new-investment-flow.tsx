@@ -291,13 +291,13 @@ export function NewInvestmentFlow({ isOpen, onClose, preselectedTier }: NewInves
                                                                  </div>
                                                             </div>
 
-                                                                                                                   {amount > 0 && (
-                                                            <div className="p-3 bg-blue-50 rounded-lg">
-                                                                 <p className="text-sm text-blue-700 text-center">
-                                                                      You&apos;ll earn <strong>{formatCurrency(projectedROI || 0)}</strong> in returns
-                                                                 </p>
-                                                            </div>
-                                                       )}
+                                                            {amount > 0 && (
+                                                                 <div className="p-3 bg-blue-50 rounded-lg">
+                                                                      <p className="text-sm text-blue-700 text-center">
+                                                                           You&apos;ll earn <strong>{formatCurrency(projectedROI || 0)}</strong> in returns
+                                                                      </p>
+                                                                 </div>
+                                                            )}
                                                        </CardContent>
                                                   </Card>
                                              </div>
@@ -454,11 +454,11 @@ export function NewInvestmentFlow({ isOpen, onClose, preselectedTier }: NewInves
 
                                                   <div className="space-y-4">
                                                        <div className="flex items-start space-x-3">
-                                                                                                         <Checkbox
-                                                  id="terms"
-                                                  checked={agreeToTerms}
-                                                  onCheckedChange={(checked) => setAgreeToTerms(Boolean(checked))}
-                                             />
+                                                            <Checkbox
+                                                                 id="terms"
+                                                                 checked={agreeToTerms}
+                                                                 onCheckedChange={(checked) => setAgreeToTerms(Boolean(checked))}
+                                                            />
                                                             <label htmlFor="terms" className="text-sm text-slate-600 leading-5">
                                                                  I agree to the{" "}
                                                                  <a href="#" className="text-blue-600 hover:underline">

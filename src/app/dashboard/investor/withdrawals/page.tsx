@@ -344,7 +344,7 @@ export default function WithdrawalRequestsPage() {
                                              <CardContent className="p-8 text-center">
                                                   <Clock className="h-12 w-12 text-slate-400 mx-auto mb-4" />
                                                   <h3 className="text-lg font-medium text-slate-900 mb-2">No Pending Requests</h3>
-                                                  <p className="text-slate-600">You don't have any pending withdrawal requests at the moment.</p>
+                                                  <p className="text-slate-600">You don&apos;t have any pending withdrawal requests at the moment.</p>
                                              </CardContent>
                                         </Card>
                                    ) : (

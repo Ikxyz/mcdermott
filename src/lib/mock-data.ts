@@ -412,14 +412,13 @@ export const formatDate = (date: string): string => {
 	return new Intl.DateTimeFormat("en-US", {
 		year: "numeric",
 		month: "short",
-		day: "numeric"
+		day: "numeric",
 	}).format(new Date(date));
 };
 
 // Get active investments for current investor
 export const getActiveInvestments = () => {
-	return mockInvestments.filter(investment => 
-		investment.investorId === currentInvestor.id && 
-		investment.status === "active"
+	return mockInvestments.filter(
+		(investment) => investment.investorId === currentInvestor.id && investment.status === "active",
 	);
 };

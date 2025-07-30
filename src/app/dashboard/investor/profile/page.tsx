@@ -25,7 +25,7 @@ import {
      AlertCircle,
      Bell,
      Globe,
-     CreditCard,
+     Calendar,
      FileText,
      Settings
 } from "lucide-react";
