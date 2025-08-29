@@ -24,7 +24,9 @@ import {
      BarChart3,
      Target,
      Activity,
-     Download
+     Download,
+     Briefcase,
+     Clock
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +48,9 @@ const navigationItems = {
      worker: [
           { name: "Dashboard", href: "/dashboard/worker", icon: LayoutDashboard, description: "Work Overview" },
           { name: "My Profile", href: "/dashboard/worker/profile", icon: User, description: "Profile Details" },
+          { name: "Projects", href: "/dashboard/worker/projects", icon: Briefcase, description: "Manage Projects" },
+          { name: "Tasks", href: "/dashboard/worker/tasks", icon: Target, description: "Task Management" },
+          { name: "Time Tracking", href: "/dashboard/worker/time", icon: Clock, description: "Log Work Hours" },
           { name: "Contract Status", href: "/dashboard/worker/contract", icon: FileText, description: "Contract Info" },
           { name: "Reports", href: "/dashboard/worker/reports", icon: BarChart3, description: "Work Reports" },
      ],
