@@ -2,10 +2,10 @@ import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { 
-  Clock, 
-  CheckCircle, 
-  AlertCircle, 
+import {
+  Clock,
+  CheckCircle,
+  AlertCircle,
   Users,
   ArrowUpRight,
   Calendar,
@@ -105,8 +105,8 @@ export default function WorkerDashboard() {
                         <span>{project.progress}%</span>
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-2">
-                        <div 
-                          className="bg-blue-600 h-2 rounded-full transition-all duration-300" 
+                        <div
+                          className="bg-blue-600 h-2 rounded-full transition-all duration-300"
                           style={{ width: `${project.progress}%` }}
                         ></div>
                       </div>
@@ -139,7 +139,7 @@ export default function WorkerDashboard() {
                       <p className="text-sm text-muted-foreground">{task.time}</p>
                     </div>
                     <div className="text-right space-y-1">
-                      <Badge 
+                      <Badge
                         variant={task.status === "Completed" ? "default" : task.status === "In Progress" ? "secondary" : "outline"}
                         className="text-xs"
                       >
@@ -186,4 +186,4 @@ export default function WorkerDashboard() {
       </div>
     </DashboardLayout>
   );
-} 
+}

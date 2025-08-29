@@ -39,6 +39,8 @@ export default function NewInvestmentPage() {
      const [paymentMethod, setPaymentMethod] = useState("");
      const [agreeToTerms, setAgreeToTerms] = useState(false);
      const [investmentPurpose, setInvestmentPurpose] = useState("");
+     const [showReceipt, setShowReceipt] = useState(false);
+     const [investmentReceipt, setInvestmentReceipt] = useState<any>(null);
 
      const formatCurrency = (amount: number) => {
           return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
@@ -86,9 +88,27 @@ export default function NewInvestmentPage() {
                return;
           }
 
-          // Mock investment submission
-          alert("Investment submitted successfully! You will receive a confirmation email shortly.");
-          router.push('/dashboard/investor/investments');
+          if (!paymentMethod) {
+               alert("Please select a payment method");
+               return;
+          }
+
+          // Generate investment receipt
+          const investmentId = `INV-${Date.now().toString().slice(-8)}`;
+          const receipt = {
+               id: investmentId,
+               tier: selectedTier,
+               amount: parseFloat(investmentAmount),
+               paymentMethod,
+               projectedReturn,
+               startDate: new Date(),
+               maturityDate: new Date(Date.now() + (selectedTierData?.durationDays || 30) * 24 * 60 * 60 * 1000),
+               status: paymentMethod === 'account_balance' ? 'Active' : 'Pending Payment',
+               transactionDate: new Date(),
+          };
+
+          setInvestmentReceipt(receipt);
+          setShowReceipt(true);
      };
 
      const selectedTierData = selectedTier ? investmentTiers.find(t => t.tier === selectedTier) : null;
@@ -105,32 +125,34 @@ export default function NewInvestmentPage() {
                     </div>
 
                     {/* Progress Indicator */}
-                    <div className="relative">
-                         <Progress value={(step / 3) * 100} className="h-2" />
-                         <div className="flex justify-between mt-4">
-                              <div className={`flex items-center space-x-2 ${step >= 1 ? 'text-blue-600' : 'text-slate-400'}`}>
-                                   <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 1 ? 'bg-blue-600 text-white' : 'bg-slate-200'}`}>
-                                        1
+                    {!showReceipt && (
+                         <div className="relative">
+                              <Progress value={(step / 3) * 100} className="h-2" />
+                              <div className="flex justify-between mt-4">
+                                   <div className={`flex items-center space-x-2 ${step >= 1 ? 'text-blue-600' : 'text-slate-400'}`}>
+                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 1 ? 'bg-blue-600 text-white' : 'bg-slate-200'}`}>
+                                             1
+                                        </div>
+                                        <span className="text-sm font-medium">Choose Tier</span>
                                    </div>
-                                   <span className="text-sm font-medium">Choose Tier</span>
-                              </div>
-                              <div className={`flex items-center space-x-2 ${step >= 2 ? 'text-blue-600' : 'text-slate-400'}`}>
-                                   <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 2 ? 'bg-blue-600 text-white' : 'bg-slate-200'}`}>
-                                        2
+                                   <div className={`flex items-center space-x-2 ${step >= 2 ? 'text-blue-600' : 'text-slate-400'}`}>
+                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 2 ? 'bg-blue-600 text-white' : 'bg-slate-200'}`}>
+                                             2
+                                        </div>
+                                        <span className="text-sm font-medium">Set Amount</span>
                                    </div>
-                                   <span className="text-sm font-medium">Set Amount</span>
-                              </div>
-                              <div className={`flex items-center space-x-2 ${step >= 3 ? 'text-blue-600' : 'text-slate-400'}`}>
-                                   <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 3 ? 'bg-blue-600 text-white' : 'bg-slate-200'}`}>
-                                        3
+                                   <div className={`flex items-center space-x-2 ${step >= 3 ? 'text-blue-600' : 'text-slate-400'}`}>
+                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center ${step >= 3 ? 'bg-blue-600 text-white' : 'bg-slate-200'}`}>
+                                             3
+                                        </div>
+                                        <span className="text-sm font-medium">Confirm</span>
                                    </div>
-                                   <span className="text-sm font-medium">Confirm</span>
                               </div>
                          </div>
-                    </div>
+                    )}
 
                     {/* Step 1: Choose Investment Tier */}
-                    {step === 1 && (
+                    {step === 1 && !showReceipt && (
                          <div className="space-y-6">
                               <div className="text-center">
                                    <h2 className="text-2xl font-bold text-slate-900">Select Investment Tier</h2>
@@ -194,7 +216,7 @@ export default function NewInvestmentPage() {
                     )}
 
                     {/* Step 2: Set Investment Amount */}
-                    {step === 2 && selectedTierData && (
+                    {step === 2 && selectedTierData && !showReceipt && (
                          <div className="space-y-6">
                               <div className="text-center">
                                    <h2 className="text-2xl font-bold text-slate-900">Set Investment Amount</h2>
@@ -321,7 +343,7 @@ export default function NewInvestmentPage() {
                     )}
 
                     {/* Step 3: Confirm Investment */}
-                    {step === 3 && selectedTierData && (
+                    {step === 3 && selectedTierData && !showReceipt && (
                          <div className="space-y-6">
                               <div className="text-center">
                                    <h2 className="text-2xl font-bold text-slate-900">Confirm Your Investment</h2>
@@ -378,22 +400,77 @@ export default function NewInvestmentPage() {
                                    <CardHeader>
                                         <CardTitle className="flex items-center space-x-2">
                                              <CreditCard className="h-5 w-5" />
-                                             <span>Payment Information</span>
+                                             <span>Payment Method</span>
                                         </CardTitle>
                                    </CardHeader>
                                    <CardContent className="space-y-4">
-                                        <Alert>
-                                             <Wallet className="h-4 w-4" />
-                                             <AlertDescription>
-                                                  Your investment will be processed from your account balance: {formatCurrency(currentInvestor.currentBalance)}
-                                             </AlertDescription>
-                                        </Alert>
+                                        <div className="space-y-3">
+                                             <Label>Select Payment Method</Label>
+                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                                  <div 
+                                                       className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                                                            paymentMethod === 'account_balance' ? 'border-blue-500 bg-blue-50' : 'border-slate-200 hover:border-blue-300'
+                                                       }`}
+                                                       onClick={() => setPaymentMethod('account_balance')}
+                                                  >
+                                                       <div className="flex items-center space-x-3">
+                                                            <Wallet className="h-5 w-5 text-blue-600" />
+                                                            <div>
+                                                                 <p className="font-medium text-sm">Account Balance</p>
+                                                                 <p className="text-xs text-slate-600">Available: {formatCurrency(currentInvestor.currentBalance)}</p>
+                                                            </div>
+                                                       </div>
+                                                       {paymentMethod === 'account_balance' && (
+                                                            <CheckCircle className="h-4 w-4 text-blue-600 ml-auto mt-2" />
+                                                       )}
+                                                  </div>
 
-                                        {parseFloat(investmentAmount) > currentInvestor.currentBalance && (
+                                                  <div 
+                                                       className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                                                            paymentMethod === 'bank_transfer' ? 'border-green-500 bg-green-50' : 'border-slate-200 hover:border-green-300'
+                                                       }`}
+                                                       onClick={() => setPaymentMethod('bank_transfer')}
+                                                  >
+                                                       <div className="flex items-center space-x-3">
+                                                            <CreditCard className="h-5 w-5 text-green-600" />
+                                                            <div>
+                                                                 <p className="font-medium text-sm">Bank Transfer</p>
+                                                                 <p className="text-xs text-slate-600">Direct bank payment</p>
+                                                            </div>
+                                                       </div>
+                                                       {paymentMethod === 'bank_transfer' && (
+                                                            <CheckCircle className="h-4 w-4 text-green-600 ml-auto mt-2" />
+                                                       )}
+                                                  </div>
+                                             </div>
+                                        </div>
+
+                                        {paymentMethod === 'account_balance' && parseFloat(investmentAmount) > currentInvestor.currentBalance && (
                                              <Alert>
                                                   <AlertCircle className="h-4 w-4" />
                                                   <AlertDescription className="text-red-600">
-                                                       Insufficient balance. Please add funds to your account or reduce the investment amount.
+                                                       Insufficient balance. Please choose Bank Transfer or reduce the investment amount.
+                                                  </AlertDescription>
+                                             </Alert>
+                                        )}
+
+                                        {paymentMethod === 'bank_transfer' && (
+                                             <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+                                                  <h4 className="font-medium text-green-800 mb-2">Bank Transfer Instructions</h4>
+                                                  <div className="text-sm text-green-700 space-y-1">
+                                                       <p><strong>Account Name:</strong> McDermott International Investment Fund</p>
+                                                       <p><strong>Account Number:</strong> 4532-8901-2345-6789</p>
+                                                       <p><strong>Routing Number:</strong> 021000021</p>
+                                                       <p><strong>Reference:</strong> INV-{Date.now().toString().slice(-8)}</p>
+                                                  </div>
+                                             </div>
+                                        )}
+
+                                        {!paymentMethod && (
+                                             <Alert>
+                                                  <Info className="h-4 w-4" />
+                                                  <AlertDescription>
+                                                       Please select a payment method to continue.
                                                   </AlertDescription>
                                              </Alert>
                                         )}
@@ -445,13 +522,107 @@ export default function NewInvestmentPage() {
                                    </Button>
                                    <Button
                                         onClick={handleConfirmInvestment}
-                                        disabled={!agreeToTerms || parseFloat(investmentAmount) > currentInvestor.currentBalance}
+                                        disabled={
+                                             !agreeToTerms || 
+                                             !paymentMethod || 
+                                             (paymentMethod === 'account_balance' && parseFloat(investmentAmount) > currentInvestor.currentBalance)
+                                        }
                                         className="bg-green-600 hover:bg-green-700"
                                    >
                                         <CheckCircle className="h-4 w-4 mr-2" />
                                         Confirm Investment
                                    </Button>
                               </div>
+                         </div>
+                    )}
+
+                    {/* Investment Receipt */}
+                    {showReceipt && investmentReceipt && (
+                         <div className="space-y-6">
+                              <div className="text-center">
+                                   <CheckCircle className="h-16 w-16 text-green-600 mx-auto mb-4" />
+                                   <h2 className="text-2xl font-bold text-slate-900">Investment Confirmed!</h2>
+                                   <p className="text-slate-600 mt-2">Your investment has been successfully processed</p>
+                              </div>
+
+                              {/* Receipt Card */}
+                              <Card className="border-green-200 bg-green-50">
+                                   <CardHeader className="text-center pb-4">
+                                        <CardTitle className="text-green-800">Investment Receipt</CardTitle>
+                                        <p className="text-sm text-green-600">Transaction ID: {investmentReceipt.id}</p>
+                                   </CardHeader>
+                                   <CardContent className="space-y-4">
+                                        <div className="bg-white p-4 rounded-lg">
+                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                  <div>
+                                                       <p className="text-sm text-slate-600">Investment Tier</p>
+                                                       <p className="font-semibold">Tier {investmentReceipt.tier}</p>
+                                                  </div>
+                                                  <div>
+                                                       <p className="text-sm text-slate-600">Investment Amount</p>
+                                                       <p className="font-semibold">{formatCurrency(investmentReceipt.amount)}</p>
+                                                  </div>
+                                                  <div>
+                                                       <p className="text-sm text-slate-600">Payment Method</p>
+                                                       <p className="font-semibold">{
+                                                            investmentReceipt.paymentMethod === 'account_balance' ? 'Account Balance' : 'Bank Transfer'
+                                                       }</p>
+                                                  </div>
+                                                  <div>
+                                                       <p className="text-sm text-slate-600">Status</p>
+                                                       <Badge className={investmentReceipt.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}>
+                                                            {investmentReceipt.status}
+                                                       </Badge>
+                                                  </div>
+                                                  <div>
+                                                       <p className="text-sm text-slate-600">Start Date</p>
+                                                       <p className="font-semibold">{investmentReceipt.startDate.toLocaleDateString()}</p>
+                                                  </div>
+                                                  <div>
+                                                       <p className="text-sm text-slate-600">Maturity Date</p>
+                                                       <p className="font-semibold">{investmentReceipt.maturityDate.toLocaleDateString()}</p>
+                                                  </div>
+                                             </div>
+                                        </div>
+
+                                        <div className="bg-green-100 p-4 rounded-lg border border-green-200">
+                                             <h4 className="font-medium text-green-800 mb-2">Projected Returns</h4>
+                                             <div className="flex justify-between">
+                                                  <span className="text-green-700">Expected Total Return:</span>
+                                                  <span className="font-bold text-green-800">{formatCurrency(investmentReceipt.projectedReturn)}</span>
+                                             </div>
+                                             <div className="flex justify-between">
+                                                  <span className="text-green-700">Expected ROI:</span>
+                                                  <span className="font-bold text-green-800">{formatCurrency(investmentReceipt.projectedReturn - investmentReceipt.amount)}</span>
+                                             </div>
+                                        </div>
+
+                                        {investmentReceipt.paymentMethod === 'bank_transfer' && (
+                                             <Alert>
+                                                  <Info className="h-4 w-4" />
+                                                  <AlertDescription>
+                                                       Your investment will be activated once we receive your bank transfer. Please use transaction ID {investmentReceipt.id} as reference.
+                                                  </AlertDescription>
+                                             </Alert>
+                                        )}
+
+                                        <div className="flex space-x-3">
+                                             <Button 
+                                                  variant="outline" 
+                                                  className="flex-1"
+                                                  onClick={() => window.print()}
+                                             >
+                                                  Print Receipt
+                                             </Button>
+                                             <Button 
+                                                  className="flex-1 bg-blue-600 hover:bg-blue-700"
+                                                  onClick={() => router.push('/dashboard/investor/investments')}
+                                             >
+                                                  View My Investments
+                                             </Button>
+                                        </div>
+                                   </CardContent>
+                              </Card>
                          </div>
                     )}
                </div>

@@ -23,17 +23,17 @@ export default function LoginPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    
+
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 1000));
-    
+
     // TODO: Implement actual authentication logic
     console.log("Login attempt:", { email, password, role: isDevelopment ? activeTab : "auto-detected" });
-    
+
     // Redirect to appropriate dashboard
     const role = isDevelopment ? activeTab : "investor"; // Default to investor for now
     router.push(`/dashboard/${role}`);
-    
+
     setIsLoading(false);
   };
 

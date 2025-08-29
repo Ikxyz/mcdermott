@@ -1,0 +1,116 @@
+# Page snapshot
+
+```yaml
+- generic:
+  - generic [active]:
+    - generic [ref=e5] [cursor=pointer]:
+      - button "Open Next.js Dev Tools" [ref=e6] [cursor=pointer]:
+        - img [ref=e7] [cursor=pointer]
+      - button "Open issues overlay" [ref=e11] [cursor=pointer]:
+        - generic [ref=e12] [cursor=pointer]:
+          - generic [ref=e13] [cursor=pointer]: "0"
+          - generic [ref=e14] [cursor=pointer]: "1"
+        - generic [ref=e15] [cursor=pointer]: Issue
+    - generic [ref=e18]:
+      - generic [ref=e19]:
+        - generic [ref=e20]:
+          - navigation [ref=e21]:
+            - button "previous" [disabled] [ref=e22]:
+              - img "previous" [ref=e23]
+            - generic [ref=e25]:
+              - generic [ref=e26]: 1/
+              - generic [ref=e27]: "1"
+            - button "next" [disabled] [ref=e28]:
+              - img "next" [ref=e29]
+          - img
+        - generic [ref=e31]:
+          - link "Next.js 15.4.5 (stale) Turbopack" [ref=e32] [cursor=pointer]:
+            - /url: https://nextjs.org/docs/messages/version-staleness
+            - img [ref=e33] [cursor=pointer]
+            - generic "There is a newer version (15.5.0) available, upgrade recommended!" [ref=e35] [cursor=pointer]: Next.js 15.4.5 (stale)
+            - generic [ref=e36] [cursor=pointer]: Turbopack
+          - img
+      - dialog "Build Error" [ref=e38]:
+        - generic [ref=e41]:
+          - generic [ref=e42]:
+            - generic [ref=e43]:
+              - generic [ref=e45]: Build Error
+              - generic [ref=e46]:
+                - button "Copy Stack Trace" [ref=e47] [cursor=pointer]:
+                  - img [ref=e48] [cursor=pointer]
+                - link "Go to related documentation" [ref=e50] [cursor=pointer]:
+                  - /url: https://nextjs.org/docs/app/api-reference/directives/use-client
+                  - img [ref=e51] [cursor=pointer]
+                - link "Learn more about enabling Node.js inspector for server code with Chrome DevTools" [ref=e53] [cursor=pointer]:
+                  - /url: https://nextjs.org/docs/app/building-your-application/configuring/debugging#server-side-code
+                  - img [ref=e54] [cursor=pointer]
+            - paragraph [ref=e63]: Ecmascript file had an error
+          - generic [ref=e65]:
+            - generic [ref=e67]:
+              - img [ref=e69]
+              - generic [ref=e72]: ./src/app/dashboard/investor/investments/page.tsx (2:10)
+              - button "Open in editor" [ref=e73] [cursor=pointer]:
+                - img [ref=e75] [cursor=pointer]
+            - generic [ref=e78]:
+              - generic [ref=e79]: Ecmascript file had an error
+              - generic [ref=e81]: 1 |
+              - generic [ref=e83]: import
+              - generic [ref=e85]: Link
+              - generic [ref=e87]: from
+              - generic [ref=e89]: "\"next/link\""
+              - generic [ref=e90]: ;
+              - generic [ref=e91]: ">"
+              - generic [ref=e92]: 2 |
+              - generic [ref=e94]: import
+              - generic [ref=e95]: "{ useState }"
+              - generic [ref=e96]: from
+              - generic [ref=e98]: "\"react\""
+              - generic [ref=e99]: ;
+              - generic [ref=e101]: "|"
+              - generic [ref=e103]: ^
+              - generic [ref=e104]: ^
+              - generic [ref=e105]: ^
+              - generic [ref=e106]: ^
+              - generic [ref=e107]: ^
+              - generic [ref=e108]: ^
+              - generic [ref=e109]: ^
+              - generic [ref=e110]: ^
+              - generic [ref=e112]: 3 |
+              - generic [ref=e114]: import
+              - generic [ref=e115]: "{"
+              - generic [ref=e116]: DashboardLayout
+              - generic [ref=e117]: "}"
+              - generic [ref=e118]: from
+              - generic [ref=e120]: "\"@/components/dashboard/dashboard-layout\""
+              - generic [ref=e121]: ;
+              - generic [ref=e123]: 4 |
+              - generic [ref=e125]: import
+              - generic [ref=e126]: "{"
+              - generic [ref=e127]: Card
+              - generic [ref=e128]: ","
+              - generic [ref=e130]: CardContent
+              - generic [ref=e131]: ","
+              - generic [ref=e133]: CardHeader
+              - generic [ref=e134]: ","
+              - generic [ref=e136]: CardTitle
+              - generic [ref=e137]: "}"
+              - generic [ref=e138]: from
+              - generic [ref=e140]: "\"@/components/ui/card\""
+              - generic [ref=e141]: ;
+              - generic [ref=e143]: 5 |
+              - generic [ref=e145]: import
+              - generic [ref=e146]: "{"
+              - generic [ref=e147]: Badge
+              - generic [ref=e148]: "}"
+              - generic [ref=e149]: from
+              - generic [ref=e151]: "\"@/components/ui/badge\""
+              - generic [ref=e152]: ;
+              - generic [ref=e153]:
+                - text: "You're importing a component that needs `useState`. This React Hook only works in a Client Component. To fix, mark the file (or its parent) with the `\"use client\"` directive. Learn more:"
+                - link "https://nextjs.org/docs/app/api-reference/directives/use-client" [ref=e154] [cursor=pointer]:
+                  - /url: https://nextjs.org/docs/app/api-reference/directives/use-client
+        - generic [ref=e155]:
+          - generic [ref=e156]: "1"
+          - generic [ref=e157]: "2"
+  - alert [ref=e158]
+```

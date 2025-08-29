@@ -7,6 +7,7 @@ export interface InvestmentTier {
 	roi: string;
 	minInvestment: number;
 	maxInvestment: number;
+	isActive: boolean;
 }
 
 export interface Investment {
@@ -59,6 +60,19 @@ export interface Investor {
 	status: "active" | "inactive";
 }
 
+export interface Worker {
+	id: string;
+	firstName: string;
+	lastName: string;
+	email: string;
+	username: string;
+	phone: string;
+	origin: string;
+	contractInfo: string;
+	joinDate: string;
+	status: "active" | "inactive";
+}
+
 export interface TransactionHistory {
 	id: string;
 	investorId: string;
@@ -79,6 +93,7 @@ export const investmentTiers: InvestmentTier[] = [
 		roi: "10%",
 		minInvestment: 5000,
 		maxInvestment: 10000,
+		isActive: true,
 	},
 	{
 		tier: 2,
@@ -88,6 +103,7 @@ export const investmentTiers: InvestmentTier[] = [
 		roi: "15%",
 		minInvestment: 10000,
 		maxInvestment: 25000,
+		isActive: true,
 	},
 	{
 		tier: 3,
@@ -97,6 +113,7 @@ export const investmentTiers: InvestmentTier[] = [
 		roi: "20%",
 		minInvestment: 25000,
 		maxInvestment: 50000,
+		isActive: true,
 	},
 	{
 		tier: 4,
@@ -106,6 +123,7 @@ export const investmentTiers: InvestmentTier[] = [
 		roi: "25%",
 		minInvestment: 50000,
 		maxInvestment: 100000,
+		isActive: true,
 	},
 	{
 		tier: 5,
@@ -115,6 +133,7 @@ export const investmentTiers: InvestmentTier[] = [
 		roi: "30%",
 		minInvestment: 100000,
 		maxInvestment: 500000,
+		isActive: true,
 	},
 	{
 		tier: 6,
@@ -124,6 +143,7 @@ export const investmentTiers: InvestmentTier[] = [
 		roi: "35%",
 		minInvestment: 500000,
 		maxInvestment: 1000000,
+		isActive: false,
 	},
 	{
 		tier: 7,
@@ -133,6 +153,7 @@ export const investmentTiers: InvestmentTier[] = [
 		roi: "40%",
 		minInvestment: 1000000,
 		maxInvestment: 5000000,
+		isActive: true,
 	},
 	{
 		tier: 8,
@@ -142,6 +163,7 @@ export const investmentTiers: InvestmentTier[] = [
 		roi: "45%",
 		minInvestment: 5000000,
 		maxInvestment: 10000000,
+		isActive: false,
 	},
 ];
 
@@ -422,3 +444,116 @@ export const getActiveInvestments = () => {
 		(investment) => investment.investorId === currentInvestor.id && investment.status === "active",
 	);
 };
+
+// Mock investors list for admin management
+export const mockInvestors: Investor[] = [
+	currentInvestor,
+	{
+		id: "inv-002",
+		firstName: "Sarah",
+		lastName: "Johnson",
+		email: "sarah.johnson@email.com",
+		phone: "+1 (555) 234-5678",
+		address: "456 Oak Avenue, Los Angeles, CA 90210",
+		origin: "United States",
+		joinDate: "2024-02-10",
+		totalInvested: 150000,
+		currentBalance: 172500,
+		totalROI: 22500,
+		status: "active",
+	},
+	{
+		id: "inv-003",
+		firstName: "Michael",
+		lastName: "Chen",
+		email: "michael.chen@email.com",
+		phone: "+1 (555) 345-6789",
+		address: "789 Pine Street, San Francisco, CA 94102",
+		origin: "United States",
+		joinDate: "2024-03-05",
+		totalInvested: 75000,
+		currentBalance: 86250,
+		totalROI: 11250,
+		status: "active",
+	},
+	{
+		id: "inv-004",
+		firstName: "Emma",
+		lastName: "Wilson",
+		email: "emma.wilson@email.com",
+		phone: "+1 (555) 456-7890",
+		address: "321 Maple Road, Chicago, IL 60601",
+		origin: "United States",
+		joinDate: "2024-01-28",
+		totalInvested: 500000,
+		currentBalance: 650000,
+		totalROI: 150000,
+		status: "active",
+	},
+	{
+		id: "inv-005",
+		firstName: "David",
+		lastName: "Brown",
+		email: "david.brown@email.com",
+		phone: "+1 (555) 567-8901",
+		address: "654 Cedar Lane, Miami, FL 33101",
+		origin: "United States",
+		joinDate: "2024-04-12",
+		totalInvested: 25000,
+		currentBalance: 26250,
+		totalROI: 1250,
+		status: "inactive",
+	},
+];
+
+// Mock workers list for admin management
+export const mockWorkers: Worker[] = [
+	{
+		id: "wkr-001",
+		firstName: "James",
+		lastName: "Anderson",
+		email: "james.anderson@mcdermott.com",
+		username: "janderson",
+		phone: "+1 (555) 678-9012",
+		origin: "United States",
+		contractInfo: "Offshore Platform Specialist",
+		joinDate: "2023-08-15",
+		status: "active",
+	},
+	{
+		id: "wkr-002",
+		firstName: "Maria",
+		lastName: "Rodriguez",
+		email: "maria.rodriguez@mcdermott.com",
+		username: "mrodriguez",
+		phone: "+1 (555) 789-0123",
+		origin: "Mexico",
+		contractInfo: "Pipeline Installation Engineer",
+		joinDate: "2023-09-20",
+		status: "active",
+	},
+	{
+		id: "wkr-003",
+		firstName: "Robert",
+		lastName: "Taylor",
+		email: "robert.taylor@mcdermott.com",
+		username: "rtaylor",
+		phone: "+1 (555) 890-1234",
+		origin: "United Kingdom",
+		contractInfo: "Safety Inspector",
+		joinDate: "2023-10-10",
+		status: "active",
+	},
+	{
+		id: "wkr-004",
+		firstName: "Lisa",
+		lastName: "Kim",
+		email: "lisa.kim@mcdermott.com",
+		username: "lkim",
+		phone: "+1 (555) 901-2345",
+		origin: "South Korea",
+		contractInfo: "Equipment Maintenance",
+		joinDate: "2023-11-05",
+		status: "inactive",
+	},
+];

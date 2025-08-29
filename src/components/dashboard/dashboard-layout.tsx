@@ -53,9 +53,10 @@ const navigationItems = {
           { name: "Dashboard", href: "/dashboard/admin", icon: LayoutDashboard, description: "Admin Overview" },
           { name: "Investor Management", href: "/dashboard/admin/investors", icon: User, description: "Manage Investors" },
           { name: "Worker Management", href: "/dashboard/admin/workers", icon: User, description: "Manage Workers" },
-          { name: "Investment Plans", href: "/dashboard/admin/plans", icon: Target, description: "Manage Tiers" },
+          { name: "Investment Tiers", href: "/dashboard/admin/investments/tiers", icon: Target, description: "Manage Investment Tiers" },
+          { name: "Active Investments", href: "/dashboard/admin/investments/active", icon: Activity, description: "Monitor Active Investments" },
           { name: "Withdrawal Control", href: "/dashboard/admin/withdrawals", icon: Wallet, description: "Withdrawal Management" },
-          { name: "Reports & Analytics", href: "/dashboard/admin/analytics", icon: BarChart3, description: "Platform Analytics" },
+          { name: "Reports & Analytics", href: "/dashboard/admin/reports", icon: BarChart3, description: "Platform Analytics" },
           { name: "Settings", href: "/dashboard/admin/settings", icon: Settings, description: "System Settings" },
      ],
 };

@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { useState } from "react";
 import { DashboardLayout } from "@/components/dashboard/dashboard-layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
      TrendingUp,
      DollarSign,
@@ -17,13 +20,20 @@ import {
      CheckCircle,
      Calendar,
      Plus,
-     Eye
+     Eye,
+     Download,
+     AlertTriangle,
+     X
 } from "lucide-react";
-import { mockInvestments, investmentTiers, getInvestmentStatus, calculateROI, currentInvestor } from "@/lib/mock-data";
+import { mockInvestments, investmentTiers, getInvestmentStatus, calculateROI, currentInvestor, Investment } from "@/lib/mock-data";
 
 export default function MyInvestmentsPage() {
      const activeInvestments = mockInvestments.filter(inv => inv.status === 'active');
      const completedInvestments = mockInvestments.filter(inv => inv.status === 'completed');
+     
+     const [selectedInvestment, setSelectedInvestment] = useState<Investment | null>(null);
+     const [showDetailModal, setShowDetailModal] = useState(false);
+     const [showWithdrawalModal, setShowWithdrawalModal] = useState(false);
 
      const totalActive = activeInvestments.reduce((sum, inv) => sum + inv.amount, 0);
      const totalCompleted = completedInvestments.reduce((sum, inv) => sum + (inv.actualReturn || inv.amount), 0);
@@ -60,6 +70,22 @@ export default function MyInvestmentsPage() {
           const elapsed = now.getTime() - start.getTime();
 
           return Math.min(Math.max((elapsed / totalDuration) * 100, 0), 100);
+     };
+
+     const handleViewDetails = (investment: Investment) => {
+          setSelectedInvestment(investment);
+          setShowDetailModal(true);
+     };
+
+     const handleEarlyWithdrawal = (investment: Investment) => {
+          setSelectedInvestment(investment);
+          setShowWithdrawalModal(true);
+     };
+
+     const calculateEarlyWithdrawalPenalty = (investment: Investment) => {
+          const progress = getProgressPercentage(investment.startDate, investment.endDate);
+          if (progress >= 50) return 0.05; // 5% penalty if over 50% complete
+          return 0.15; // 15% penalty if under 50% complete
      };
 
      return (
@@ -198,7 +224,12 @@ export default function MyInvestmentsPage() {
                                                                  <Calendar className="h-4 w-4 mr-1" />
                                                                  {formatDate(investment.startDate)} - {formatDate(investment.endDate)}
                                                             </div>
-                                                            <Button variant="outline" size="sm" className="flex items-center space-x-1">
+                                                            <Button 
+                                                                 variant="outline" 
+                                                                 size="sm" 
+                                                                 className="flex items-center space-x-1"
+                                                                 onClick={() => handleViewDetails(investment)}
+                                                            >
                                                                  <Eye className="h-4 w-4" />
                                                                  <span>View Details</span>
                                                             </Button>
@@ -260,7 +291,12 @@ export default function MyInvestmentsPage() {
                                                                  <Calendar className="h-4 w-4 mr-1" />
                                                                  Duration: {tier.duration}
                                                             </div>
-                                                            <Button variant="outline" size="sm" className="flex items-center space-x-1">
+                                                            <Button 
+                                                                 variant="outline" 
+                                                                 size="sm" 
+                                                                 className="flex items-center space-x-1"
+                                                                 onClick={() => handleViewDetails(investment)}
+                                                            >
                                                                  <Eye className="h-4 w-4" />
                                                                  <span>View Certificate</span>
                                                             </Button>
@@ -340,7 +376,12 @@ export default function MyInvestmentsPage() {
                                                                  <Calendar className="h-4 w-4 mr-1" />
                                                                  {formatDate(investment.startDate)} - {formatDate(investment.endDate)}
                                                             </div>
-                                                            <Button variant="outline" size="sm" className="flex items-center space-x-1">
+                                                            <Button 
+                                                                 variant="outline" 
+                                                                 size="sm" 
+                                                                 className="flex items-center space-x-1"
+                                                                 onClick={() => handleViewDetails(investment)}
+                                                            >
                                                                  <Eye className="h-4 w-4" />
                                                                  <span>{isActive ? 'View Details' : 'View Certificate'}</span>
                                                             </Button>
@@ -352,6 +393,185 @@ export default function MyInvestmentsPage() {
                               </div>
                          </TabsContent>
                     </Tabs>
+
+                    {/* Investment Detail Modal */}
+                    {selectedInvestment && (
+                         <Dialog open={showDetailModal} onOpenChange={setShowDetailModal}>
+                              <DialogContent className="max-w-2xl">
+                                   <DialogHeader>
+                                        <DialogTitle className="flex items-center space-x-2">
+                                             <div className={`w-8 h-8 ${selectedInvestment.status === 'active' ? 'bg-blue-600' : 'bg-green-600'} rounded-lg flex items-center justify-center`}>
+                                                  {selectedInvestment.status === 'active' ? (
+                                                       <span className="text-white font-bold text-sm">T{selectedInvestment.tier}</span>
+                                                  ) : (
+                                                       <CheckCircle className="h-5 w-5 text-white" />
+                                                  )}
+                                             </div>
+                                             <span>Tier {selectedInvestment.tier} Investment Details</span>
+                                        </DialogTitle>
+                                   </DialogHeader>
+
+                                   <div className="space-y-6">
+                                        {/* Investment Summary */}
+                                        <div className="grid grid-cols-2 gap-4">
+                                             <div className="space-y-4">
+                                                  <div>
+                                                       <p className="text-sm font-medium text-slate-600">Investment ID</p>
+                                                       <p className="font-mono text-sm">{selectedInvestment.id}</p>
+                                                  </div>
+                                                  <div>
+                                                       <p className="text-sm font-medium text-slate-600">Investment Amount</p>
+                                                       <p className="text-lg font-bold">{formatCurrency(selectedInvestment.amount)}</p>
+                                                  </div>
+                                                  <div>
+                                                       <p className="text-sm font-medium text-slate-600">Start Date</p>
+                                                       <p className="font-medium">{formatDate(selectedInvestment.startDate)}</p>
+                                                  </div>
+                                             </div>
+                                             <div className="space-y-4">
+                                                  <div>
+                                                       <p className="text-sm font-medium text-slate-600">Status</p>
+                                                       <Badge className={getInvestmentStatus(selectedInvestment).color}>
+                                                            {getInvestmentStatus(selectedInvestment).label}
+                                                       </Badge>
+                                                  </div>
+                                                  <div>
+                                                       <p className="text-sm font-medium text-slate-600">
+                                                            {selectedInvestment.status === 'active' ? 'Current ROI' : 'ROI Earned'}
+                                                       </p>
+                                                       <p className="text-lg font-bold text-green-600">
+                                                            {formatCurrency(selectedInvestment.status === 'active' ? 
+                                                                 calculateROI(selectedInvestment) : 
+                                                                 (selectedInvestment.actualReturn! - selectedInvestment.amount)
+                                                            )}
+                                                       </p>
+                                                  </div>
+                                                  <div>
+                                                       <p className="text-sm font-medium text-slate-600">
+                                                            {selectedInvestment.status === 'active' ? 'Maturity Date' : 'Completion Date'}
+                                                       </p>
+                                                       <p className="font-medium">{formatDate(selectedInvestment.endDate)}</p>
+                                                  </div>
+                                             </div>
+                                        </div>
+
+                                        {/* Progress for Active Investments */}
+                                        {selectedInvestment.status === 'active' && (
+                                             <div className="space-y-3">
+                                                  <div className="flex justify-between items-center">
+                                                       <p className="font-medium">Investment Progress</p>
+                                                       <p className="text-sm text-slate-600">
+                                                            {getDaysRemaining(selectedInvestment.endDate)} days remaining
+                                                       </p>
+                                                  </div>
+                                                  <Progress 
+                                                       value={getProgressPercentage(selectedInvestment.startDate, selectedInvestment.endDate)} 
+                                                       className="h-3"
+                                                  />
+                                                  <div className="flex justify-between text-sm text-slate-600">
+                                                       <span>{Math.round(getProgressPercentage(selectedInvestment.startDate, selectedInvestment.endDate))}% Complete</span>
+                                                       <span>Expected: {formatCurrency(selectedInvestment.projectedReturn)}</span>
+                                                  </div>
+                                             </div>
+                                        )}
+
+                                        {/* Investment Actions */}
+                                        <div className="flex justify-between items-center pt-4 border-t">
+                                             <div className="space-x-2">
+                                                  <Button variant="outline" size="sm">
+                                                       <Download className="h-4 w-4 mr-2" />
+                                                       Download Statement
+                                                  </Button>
+                                                  {selectedInvestment.status === 'active' && (
+                                                       <Button 
+                                                            variant="outline" 
+                                                            size="sm"
+                                                            className="text-orange-600 border-orange-200 hover:bg-orange-50"
+                                                            onClick={() => handleEarlyWithdrawal(selectedInvestment)}
+                                                       >
+                                                            <AlertTriangle className="h-4 w-4 mr-2" />
+                                                            Early Withdrawal
+                                                       </Button>
+                                                  )}
+                                             </div>
+                                             <Button variant="outline" onClick={() => setShowDetailModal(false)}>
+                                                  Close
+                                             </Button>
+                                        </div>
+                                   </div>
+                              </DialogContent>
+                         </Dialog>
+                    )}
+
+                    {/* Early Withdrawal Modal */}
+                    {selectedInvestment && (
+                         <Dialog open={showWithdrawalModal} onOpenChange={setShowWithdrawalModal}>
+                              <DialogContent className="max-w-md">
+                                   <DialogHeader>
+                                        <DialogTitle className="flex items-center space-x-2">
+                                             <AlertTriangle className="h-5 w-5 text-orange-600" />
+                                             <span>Early Withdrawal Request</span>
+                                        </DialogTitle>
+                                   </DialogHeader>
+
+                                   <div className="space-y-4">
+                                        <Alert className="border-orange-200 bg-orange-50">
+                                             <AlertTriangle className="h-4 w-4 text-orange-600" />
+                                             <AlertDescription className="text-orange-800">
+                                                  Early withdrawal will incur penalties and may reduce your returns.
+                                             </AlertDescription>
+                                        </Alert>
+
+                                        <div className="space-y-3">
+                                             <div className="flex justify-between">
+                                                  <span className="font-medium">Original Investment:</span>
+                                                  <span>{formatCurrency(selectedInvestment.amount)}</span>
+                                             </div>
+                                             <div className="flex justify-between">
+                                                  <span className="font-medium">Current ROI:</span>
+                                                  <span className="text-green-600">
+                                                       {formatCurrency(calculateROI(selectedInvestment))}
+                                                  </span>
+                                             </div>
+                                             <div className="flex justify-between">
+                                                  <span className="font-medium">Penalty Rate:</span>
+                                                  <span className="text-red-600">
+                                                       {(calculateEarlyWithdrawalPenalty(selectedInvestment) * 100).toFixed(0)}%
+                                                  </span>
+                                             </div>
+                                             <div className="flex justify-between border-t pt-2">
+                                                  <span className="font-bold">Net Withdrawal Amount:</span>
+                                                  <span className="font-bold">
+                                                       {formatCurrency(
+                                                            selectedInvestment.amount + calculateROI(selectedInvestment) - 
+                                                            (selectedInvestment.amount * calculateEarlyWithdrawalPenalty(selectedInvestment))
+                                                       )}
+                                                  </span>
+                                             </div>
+                                        </div>
+
+                                        <div className="flex justify-between space-x-3">
+                                             <Button 
+                                                  variant="outline" 
+                                                  onClick={() => setShowWithdrawalModal(false)}
+                                                  className="flex-1"
+                                             >
+                                                  Cancel
+                                             </Button>
+                                             <Button 
+                                                  className="flex-1 bg-red-600 hover:bg-red-700"
+                                                  onClick={() => {
+                                                       alert('Early withdrawal request submitted. You will be contacted within 2 business days.');
+                                                       setShowWithdrawalModal(false);
+                                                  }}
+                                             >
+                                                  Confirm Withdrawal
+                                             </Button>
+                                        </div>
+                                   </div>
+                              </DialogContent>
+                         </Dialog>
+                    )}
                </div>
           </DashboardLayout>
      );
